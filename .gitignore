@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.log
+.DS_Store
+Thumbs.db
+~$*
+# Local Excel lock / superseded workbooks (may still be open on disk)
+eSIM_Profile_File_System_Catalog_PI_3.4.1.xlsx
+eSIM_Profile_File_System_Catalog_PI_3.4.1_new.xlsx
+eSIM_Profile_File_System_Catalog_PI_3.4.1_OLD_LOCKED.xlsx

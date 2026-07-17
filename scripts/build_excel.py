@@ -1,0 +1,546 @@
+#!/usr/bin/env python3
+"""Build eSIM Profile File System Catalog Excel from PI V3.4.1 definitions + TS.48."""
+
+from __future__ import annotations
+
+import csv
+import json
+import sys
+from pathlib import Path
+
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font, PatternFill, Border, Side
+from openpyxl.utils import get_column_letter
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from access_rules import FULL_RULES, IOT_RULES, expand_rule  # noqa: E402
+from catalog_definitions import CATALOG  # noqa: E402
+from content_layout_core import LAYOUTS, COLUMNS as LAYOUT_COLS  # noqa: E402
+
+OUT_XLSX = ROOT / "eSIM_Profile_File_System_Catalog.xlsx"
+DATA = ROOT / "data"
+TS48_PATH = Path(
+    r"F:\git_projects\eSIM_DER_parsing\TS.48 v7.0 eSIM_GTP_Profile_Structure.xlsx"
+)
+ASN1_JSON = DATA / "asn1_pe_files.json"
+
+HEADER_FILL = PatternFill("solid", fgColor="1F4E79")
+HEADER_FONT = Font(color="FFFFFF", bold=True, name="Calibri", size=11)
+THIN = Border(
+    left=Side(style="thin", color="B0B0B0"),
+    right=Side(style="thin", color="B0B0B0"),
+    top=Side(style="thin", color="B0B0B0"),
+    bottom=Side(style="thin", color="B0B0B0"),
+)
+Y_FILL = PatternFill("solid", fgColor="C6EFCE")
+N_FILL = PatternFill("solid", fgColor="FFC7CE")
+OPT_FILL = PatternFill("solid", fgColor="FFEB9C")
+
+
+def _ftype_cn(ft: str) -> str:
+    m = {
+        "MF": "MF",
+        "DF": "DF",
+        "ADF": "ADF",
+        "TR": "Transparent",
+        "LF": "Linear Fixed",
+        "CY": "Cyclic",
+        "BER-TLV": "BER-TLV",
+    }
+    return m.get(ft, ft)
+
+
+def _tag_len(e: dict) -> str:
+    ft = e.get("ftype", "")
+    if ft in ("LF", "CY"):
+        return str(e.get("rec_size") or "")
+    if ft == "BER-TLV":
+        return "N/A"
+    if ft == "TR":
+        return "N/A"
+    return ""
+
+
+def _file_len(e: dict) -> str:
+    ft = e.get("ftype", "")
+    if ft in ("MF", "DF", "ADF"):
+        return ""
+    if ft in ("TR", "BER-TLV"):
+        return str(e.get("file_size") or "")
+    if ft in ("LF", "CY"):
+        nb, rs = e.get("nb_rec"), e.get("rec_size")
+        try:
+            if nb not in (None, "", "X", "N/A", "See NOTE") and rs not in (
+                None,
+                "",
+                "X",
+                "N/A",
+            ):
+                return str(int(nb) * int(rs))
+        except (TypeError, ValueError):
+            pass
+        if e.get("file_size"):
+            return str(e["file_size"])
+        return ""
+    return str(e.get("file_size") or "")
+
+
+def _file_display(e: dict) -> str:
+    return f"{e.get('fid', '')} {e.get('name', '')}".strip()
+
+
+PRIMARY = [
+    "File",
+    "File_Type",
+    "Number_of_Records",
+    "Record_Length",
+    "File_Length",
+    "AC_Deactivate",
+    "AC_Activate",
+    "File_Mapping",
+    "Phonebook_File_Type",
+]
+
+EXTRA = [
+    "FID",
+    "File_Name",
+    "ASN1_Field",
+    "Parent_Path",
+    "File_Category",
+    "SFI",
+    "Shareable",
+    "Rec_Size",
+    "Body_Size",
+    "Access_Rule_No",
+    "AC_Read",
+    "AC_Update",
+    "AC_Increase",
+    "AC_Delete",
+    "AC_Resize",
+    "Content_Required",
+    "Default_Value",
+    "Default_Pattern_Type",
+    "High_Update_Activity",
+    "Not_RW_When_Deactivated",
+    "Associated_Service",
+    "Template_Name",
+    "Template_OID",
+    "Template_Version",
+    "Created_By_Default",
+    "PE_Type",
+    "Parameters_Required",
+    "LCSI_Default",
+    "Security_Attr_Ref",
+    "Standard_Source",
+    "Content_Notes",
+    "Has_Core_Layout",
+    "Profile_Family",
+]
+
+
+def expand_entry(e: dict, core_fids: set[str]) -> dict:
+    family = e.get("family", "Full")
+    rule = expand_rule(e.get("ar"), family if family == "IoT Minimal" else "Full")
+    ft = e.get("ftype", "")
+    cat = "EF"
+    if ft in ("MF", "DF", "ADF"):
+        cat = ft
+    tag_len = _tag_len(e)
+    file_len = _file_len(e)
+    deact = rule.get("deactivate", "")
+    act = rule.get("activate", "")
+    # DF rule 14: use deactivate/activate from DF rule
+    if ft in ("MF", "DF", "ADF") and e.get("ar") in (14, 7):
+        deact = rule.get("deactivate", deact)
+        act = rule.get("activate", act)
+
+    pattern = ""
+    dflt = e.get("default") or ""
+    if "Repeat" in dflt:
+        pattern = "repeat"
+    elif dflt in ("",) and e.get("content_req") == "Y":
+        pattern = "non-pattern / profile-specific"
+    elif "platform" in dflt.lower() if dflt else False:
+        pattern = "platform-dependent"
+    elif "Header" in dflt or "header" in dflt:
+        pattern = "header-derived"
+    elif dflt:
+        pattern = "pattern"
+    else:
+        pattern = ""
+
+    sec_ref = ""
+    if cat == "EF":
+        if e.get("mapping", "").startswith("3F00/") and e.get("mapping", "").count("/") == 1:
+            sec_ref = "2F06 + ARR record"
+        elif "ADF" in e.get("mapping", "") or "7FF1" in e.get("mapping", ""):
+            sec_ref = "6F06 (or link) + ARR record"
+        else:
+            sec_ref = "parent ARR + record"
+
+    fid_key = str(e.get("fid", "")).split("-")[0]
+    has_layout = "Y" if fid_key in core_fids or e.get("name", "") in {
+        x[1] for x in LAYOUTS
+    } else "N"
+
+    return {
+        "File": _file_display(e),
+        "File_Type": _ftype_cn(ft),
+        "Number_of_Records": e.get("nb_rec", ""),
+        "Record_Length": tag_len,
+        "File_Length": file_len,
+        "AC_Deactivate": deact,
+        "AC_Activate": act,
+        "File_Mapping": e.get("mapping", ""),
+        "Phonebook_File_Type": e.get("pb_type", ""),
+        "FID": e.get("fid", ""),
+        "File_Name": e.get("name", ""),
+        "ASN1_Field": e.get("asn1", ""),
+        "Parent_Path": "/".join(e.get("mapping", "").split("/")[:-1])
+        if "/" in e.get("mapping", "")
+        else "",
+        "File_Category": cat,
+        "SFI": e.get("sfi", ""),
+        "Shareable": "Y",
+        "Rec_Size": e.get("rec_size", "") if ft in ("LF", "CY") else "",
+        "Body_Size": file_len,
+        "Access_Rule_No": e.get("ar", ""),
+        "AC_Read": rule.get("read", ""),
+        "AC_Update": rule.get("update", ""),
+        "AC_Increase": rule.get("increase", ""),
+        "AC_Delete": rule.get("delete", ""),
+        "AC_Resize": "",
+        "Content_Required": e.get("content_req", ""),
+        "Default_Value": dflt,
+        "Default_Pattern_Type": pattern,
+        "High_Update_Activity": e.get("high_upd", "N"),
+        "Not_RW_When_Deactivated": "Y",
+        "Associated_Service": e.get("svc", ""),
+        "Template_Name": e.get("template", ""),
+        "Template_OID": e.get("oid", ""),
+        "Template_Version": e.get("tmpl_ver", ""),
+        "Created_By_Default": e.get("created", ""),
+        "PE_Type": e.get("pe", ""),
+        "Parameters_Required": e.get("params", ""),
+        "LCSI_Default": "05 (activated)",
+        "Security_Attr_Ref": sec_ref,
+        "Standard_Source": e.get("source", ""),
+        "Content_Notes": e.get("notes", ""),
+        "Has_Core_Layout": has_layout,
+        "Profile_Family": family,
+    }
+
+
+def style_header(ws, ncols: int):
+    for col in range(1, ncols + 1):
+        cell = ws.cell(1, col)
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
+        cell.border = THIN
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
+
+
+def autosize(ws, max_width=48):
+    for col in ws.columns:
+        letter = get_column_letter(col[0].column)
+        length = 0
+        for cell in col[:80]:
+            if cell.value is not None:
+                length = max(length, min(len(str(cell.value)), max_width))
+        ws.column_dimensions[letter].width = max(10, length + 2)
+
+
+def write_sheet(wb, title, headers, rows, color_cols=None):
+    ws = wb.create_sheet(title)
+    for i, h in enumerate(headers, 1):
+        ws.cell(1, i, h)
+    style_header(ws, len(headers))
+    for ri, row in enumerate(rows, 2):
+        for ci, h in enumerate(headers, 1):
+            val = row.get(h, "") if isinstance(row, dict) else (row[ci - 1] if ci - 1 < len(row) else "")
+            cell = ws.cell(ri, ci, val)
+            cell.border = THIN
+            cell.alignment = Alignment(wrap_text=False, vertical="center")
+            if color_cols and h in color_cols and str(val).upper() in ("Y", "N"):
+                cell.fill = Y_FILL if str(val).upper() == "Y" else N_FILL
+    autosize(ws)
+    return ws
+
+
+def build_catalog_rows():
+    core_fids = {str(x[0]) for x in LAYOUTS}
+    return [expand_entry(e, core_fids) for e in CATALOG]
+
+
+def build_access_rows():
+    rows = []
+    for family, table in (("Full", FULL_RULES), ("IoT Minimal", IOT_RULES)):
+        for no, r in sorted(table.items()):
+            rows.append(
+                {
+                    "Rule_No": no,
+                    "Profile_Family": family,
+                    "Read": r.get("read", ""),
+                    "Update": r.get("update", ""),
+                    "Increase": r.get("increase", ""),
+                    "Activate": r.get("activate", ""),
+                    "Deactivate": r.get("deactivate", ""),
+                    "Delete": r.get("delete", ""),
+                    "Delete_Self": r.get("delete_self", ""),
+                    "Terminate": r.get("terminate", ""),
+                    "Create_DF": r.get("create_df", ""),
+                    "Create_EF": r.get("create_ef", ""),
+                    "ARR_Record_Hex": r.get("arr_hex", ""),
+                    "Notes": r.get("notes", ""),
+                }
+            )
+    return rows
+
+
+def build_layout_rows():
+    rows = []
+    for t in LAYOUTS:
+        rows.append(dict(zip(LAYOUT_COLS, t)))
+    return rows
+
+
+def build_fcp_rows():
+    return [
+        {"Topic": "File structures", "Detail": "Transparent, Linear fixed, Cyclic, BER-TLV, DF, MF, ADF", "Source": "ETSI TS 102 221"},
+        {"Topic": "File Descriptor byte", "Detail": "Coding of structure, shareable bit, record length indication — encoded per TS 102 222 in PI Fcp.fileDescriptor", "Source": "TS 102 221 / 102 222"},
+        {"Topic": "Shareable default (PI templates)", "Detail": "All template files shareable by default", "Source": "PI 3.4.1 §9.1"},
+        {"Topic": "Update activity default", "Detail": "Low unless listed as high-update in Annex A notes", "Source": "PI 3.4.1 §9.1"},
+        {"Topic": "Not RW when deactivated", "Detail": "Default Special File Information attribute set for all template files", "Source": "PI 3.4.1 §9.1"},
+        {"Topic": "LCSI default", "Detail": "05'H activated", "Source": "PI ASN.1 Fcp.lcsi"},
+        {"Topic": "ARR under MF/ADF", "Detail": "2F06 for MF-level; 6F06 under ADF (or linkPath)", "Source": "PI Fcp notes"},
+        {"Topic": "SFI", "Detail": "If template has no SFI, eUICC sets SFI not supported; GFM may derive from FID", "Source": "PI §9.1 / Fcp.shortEFID"},
+        {"Topic": "File type CHOICE", "Detail": "doNotCreate | fileDescriptor + fillFileOffset + fillFileContent", "Source": "PI ASN.1 File"},
+        {"Topic": "FCP tag 82", "Detail": "fileDescriptor", "Source": "TS 102 221"},
+        {"Topic": "FCP tag 83", "Detail": "fileID (2 bytes); temporary FID for ADF during install", "Source": "TS 102 221 / PI"},
+        {"Topic": "FCP tag 84", "Detail": "dfName / AID for ADF", "Source": "TS 102 221"},
+        {"Topic": "FCP tag 8A", "Detail": "life cycle status integer (lcsi)", "Source": "TS 102 221"},
+        {"Topic": "FCP tag 8B", "Detail": "security attributes referenced (ARR)", "Source": "TS 102 221"},
+        {"Topic": "FCP tag 80", "Detail": "efFileSize", "Source": "TS 102 221"},
+        {"Topic": "FCP tag 88", "Detail": "shortEFID / SFI", "Source": "TS 102 221"},
+        {"Topic": "PIN status template", "Detail": "Mandatory for DF/ADF in PI templates", "Source": "PI Fcp.pinStatusTemplateDO"},
+        {"Topic": "Generic File Management", "Detail": "PE-GenericFileManagement: filePath + createFCP + fill", "Source": "PI §8.3.5"},
+    ]
+
+
+def build_template_index(catalog_rows):
+    seen = {}
+    for r in catalog_rows:
+        key = (r["Template_Name"], r["Template_OID"], r["PE_Type"], r["Created_By_Default"], r["Profile_Family"])
+        seen[key] = seen.get(key, 0) + 1
+    rows = []
+    for (name, oid, pe, created, family), cnt in sorted(seen.items(), key=lambda x: x[0][0]):
+        rows.append(
+            {
+                "Template": name,
+                "OID": oid,
+                "Created_By_Default": created,
+                "PE": pe,
+                "Profile_Family": family,
+                "File_Count": cnt,
+            }
+        )
+    return rows
+
+
+def build_pe_asn1_map():
+    if not ASN1_JSON.exists():
+        return []
+    data = json.loads(ASN1_JSON.read_text(encoding="utf-8"))
+    rows = []
+    for pe, files in data.items():
+        if pe in ("PE-GenericFileManagement", "PE-PINCodes"):
+            continue
+        for f in files:
+            rows.append(
+                {
+                    "PE_Type": pe,
+                    "ASN1_Field": f["field"],
+                    "Optional": "Y" if f.get("optional") else "N",
+                }
+            )
+    return rows
+
+
+def import_ts48():
+    if not TS48_PATH.exists():
+        return [], []
+    from openpyxl import load_workbook
+
+    wb = load_workbook(TS48_PATH, data_only=True)
+    files_ws = wb["Files Definition"]
+    headers = [c.value for c in files_ws[3]]
+    # normalize headers
+    headers = [h if h else f"Col{i}" for i, h in enumerate(headers, 1)]
+    rows = []
+    last_fid = ""
+    for row in files_ws.iter_rows(min_row=5, values_only=True):
+        if not any(row):
+            continue
+        d = {}
+        for i, h in enumerate(headers):
+            d[h] = row[i] if i < len(row) else None
+        if d.get("File Id"):
+            last_fid = str(d["File Id"])
+        d["Matches_Catalog_FID"] = last_fid
+        rows.append(d)
+
+    extra = []
+    for sheet_name in ("Codes Definition", "NAAs Auth. Parameters ", "RFM-RAM-SD Definition"):
+        if sheet_name not in wb.sheetnames:
+            continue
+        ws = wb[sheet_name]
+        data = list(ws.iter_rows(values_only=True))
+        if not data:
+            continue
+        max_c = max(len(r) for r in data)
+        hdr = [f"C{i}" for i in range(1, max_c + 1)]
+        for r in data:
+            extra.append({"Sheet": sheet_name, **{hdr[i]: (r[i] if i < len(r) else None) for i in range(max_c)}})
+    return rows, extra
+
+
+def write_csv(path: Path, headers, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=headers, extrasaction="ignore")
+        w.writeheader()
+        for r in rows:
+            w.writerow(r if isinstance(r, dict) else dict(zip(headers, r)))
+
+
+def build_overview_rows(n_files: int):
+    return [
+        ["Item", "Value"],
+        ["Workbook", "eSIM Profile File System & Content Catalog"],
+        ["Primary spec", "TCA eUICC Profile Package Interoperable Format V3.4.1 (2025-04-15)"],
+        ["FS framework", "ETSI TS 102 221 / ETSI TS 102 222"],
+        ["Application EFs", "3GPP TS 31.102 (USIM), 31.103 (ISIM), C.S0065 (CSIM) via PI templates"],
+        ["Example profile", "GSMA TS.48 v7.0 eSIM GTP Profile Structure"],
+        ["Catalog file rows", str(n_files)],
+        ["Primary columns", "File | File_Type | Number_of_Records | Record_Length | File_Length | AC_Deactivate | AC_Activate | File_Mapping | Phonebook_File_Type"],
+        ["Record_Length meaning", "LF/CY = record length (bytes); TR/BER-TLV = N/A (see File_Length)"],
+        ["File_Mapping meaning", "Hierarchical path e.g. 3F00/ADF_USIM/6F07"],
+        ["Phonebook_File_Type", "PBR object class for DF_PHONEBOOK EFs only (ADN, ANR, EMAIL, ...)"],
+        ["Created_By_Default Y", "Template creates file by default at install"],
+        ["Content_Required Y", "No standard default pattern; profile must personalize (else FF...FF)"],
+        ["High_Update_Activity", "Special File Information high-update bit per PI Annex A notes"],
+        ["Regenerate", "py -3 scripts/build_excel.py"],
+        ["Scope", "Full PI Annex A templates + core EF byte layouts + TS.48 example"],
+    ]
+
+
+def main():
+    DATA.mkdir(parents=True, exist_ok=True)
+    catalog_rows = build_catalog_rows()
+    access_rows = build_access_rows()
+    layout_rows = build_layout_rows()
+    fcp_rows = build_fcp_rows()
+    tmpl_rows = build_template_index(catalog_rows)
+    pe_rows = build_pe_asn1_map()
+    ts48_rows, ts48_extra = import_ts48()
+
+    # CSVs
+    cat_headers = PRIMARY + EXTRA
+    write_csv(DATA / "file_catalog.csv", cat_headers, catalog_rows)
+    write_csv(
+        DATA / "access_rules.csv",
+        list(access_rows[0].keys()) if access_rows else [],
+        access_rows,
+    )
+    write_csv(DATA / "content_layout_core.csv", LAYOUT_COLS, layout_rows)
+    if ts48_rows:
+        write_csv(DATA / "ts48_files.csv", list(ts48_rows[0].keys()), ts48_rows)
+
+    wb = Workbook()
+    # Overview
+    ws = wb.active
+    ws.title = "Overview"
+    for r in build_overview_rows(len(catalog_rows)):
+        ws.append(r)
+    ws["A1"].font = Font(bold=True)
+    ws["B1"].font = Font(bold=True)
+    for col in ("A", "B"):
+        ws.column_dimensions[col].width = 55
+    # legend block
+    ws.append([])
+    ws.append(["Column", "Meaning"])
+    legend = [
+        ("File", "File display: FID + name"),
+        ("File_Type", "MF/DF/ADF/Transparent/Linear Fixed/Cyclic/BER-TLV"),
+        ("Number_of_Records", "Number of records (LF/CY); N/A for TR"),
+        ("Record_Length", "Record length for LF/CY files"),
+        ("File_Length", "Transparent size or NB_Rec x Rec_Size"),
+        ("AC_Deactivate", "Deactivate access condition"),
+        ("AC_Activate", "Activate access condition"),
+        ("File_Mapping", "Full hierarchical file path mapping"),
+        ("Phonebook_File_Type", "Phonebook PBR type (ADN/ANR/...); empty if N/A"),
+    ]
+    for a, b in legend:
+        ws.append([a, b])
+
+    write_sheet(
+        wb,
+        "File_Catalog",
+        cat_headers,
+        catalog_rows,
+        color_cols={"Created_By_Default", "Content_Required", "High_Update_Activity", "Has_Core_Layout"},
+    )
+    write_sheet(wb, "Access_Rules", list(access_rows[0].keys()), access_rows)
+    write_sheet(wb, "Content_Layout_Core", LAYOUT_COLS, layout_rows)
+    write_sheet(wb, "FCP_ETSI_102221", ["Topic", "Detail", "Source"], fcp_rows)
+    write_sheet(
+        wb,
+        "Template_Index",
+        ["Template", "OID", "Created_By_Default", "PE", "Profile_Family", "File_Count"],
+        tmpl_rows,
+        color_cols={"Created_By_Default"},
+    )
+    if pe_rows:
+        write_sheet(wb, "PE_ASN1_Map", ["PE_Type", "ASN1_Field", "Optional"], pe_rows)
+
+    if ts48_rows:
+        # limit columns for readability
+        keys = list(ts48_rows[0].keys())
+        write_sheet(wb, "TS48_Example_Files", keys, ts48_rows)
+    if ts48_extra:
+        keys = list(ts48_extra[0].keys())
+        write_sheet(wb, "TS48_Codes_NAA_RFM", keys, ts48_extra)
+
+    # Sources traceability (compact)
+    trace = [
+        {
+            "Catalog_Key": r["File"],
+            "Template": r["Template_Name"],
+            "PE": r["PE_Type"],
+            "Standard_Source": r["Standard_Source"],
+            "ASN1_Field": r["ASN1_Field"],
+        }
+        for r in catalog_rows
+    ]
+    write_sheet(
+        wb,
+        "Sources_Traceability",
+        ["Catalog_Key", "Template", "PE", "Standard_Source", "ASN1_Field"],
+        trace,
+    )
+
+    wb.save(OUT_XLSX)
+    print(f"Wrote {OUT_XLSX}")
+    print(f"File_Catalog rows: {len(catalog_rows)}")
+    print(f"Access rules: {len(access_rows)}")
+    print(f"Content layout rows: {len(layout_rows)}")
+    print(f"TS.48 file rows: {len(ts48_rows)}")
+    print(f"Templates: {len(tmpl_rows)}")
+
+
+if __name__ == "__main__":
+    main()

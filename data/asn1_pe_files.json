@@ -1,0 +1,1724 @@
+{
+  "PE-MF": [
+    {
+      "field": "mf",
+      "optional": false
+    },
+    {
+      "field": "ef-pl",
+      "optional": true
+    },
+    {
+      "field": "ef-iccid",
+      "optional": false
+    },
+    {
+      "field": "ef-dir",
+      "optional": false
+    },
+    {
+      "field": "ef-arr",
+      "optional": false
+    },
+    {
+      "field": "ef-umpc",
+      "optional": true
+    }
+  ],
+  "PE-CD": [
+    {
+      "field": "df-cd",
+      "optional": false
+    },
+    {
+      "field": "ef-launchpad",
+      "optional": true
+    },
+    {
+      "field": "ef-icon",
+      "optional": true
+    }
+  ],
+  "PE-TELECOM": [
+    {
+      "field": "df-telecom",
+      "optional": false
+    },
+    {
+      "field": "ef-arr",
+      "optional": true
+    },
+    {
+      "field": "ef-rma",
+      "optional": true
+    },
+    {
+      "field": "ef-sume",
+      "optional": true
+    },
+    {
+      "field": "ef-ice-dn",
+      "optional": true
+    },
+    {
+      "field": "ef-ice-ff",
+      "optional": true
+    },
+    {
+      "field": "ef-psismsc",
+      "optional": true
+    },
+    {
+      "field": "df-graphics",
+      "optional": true
+    },
+    {
+      "field": "ef-img",
+      "optional": true
+    },
+    {
+      "field": "ef-iidf",
+      "optional": true
+    },
+    {
+      "field": "ef-ice-graphics",
+      "optional": true
+    },
+    {
+      "field": "ef-launch-scws",
+      "optional": true
+    },
+    {
+      "field": "ef-icon",
+      "optional": true
+    },
+    {
+      "field": "df-phonebook",
+      "optional": true
+    },
+    {
+      "field": "ef-pbr",
+      "optional": true
+    },
+    {
+      "field": "ef-ext1",
+      "optional": true
+    },
+    {
+      "field": "ef-aas",
+      "optional": true
+    },
+    {
+      "field": "ef-gas",
+      "optional": true
+    },
+    {
+      "field": "ef-psc",
+      "optional": true
+    },
+    {
+      "field": "ef-cc",
+      "optional": true
+    },
+    {
+      "field": "ef-puid",
+      "optional": true
+    },
+    {
+      "field": "ef-iap",
+      "optional": true
+    },
+    {
+      "field": "ef-adn",
+      "optional": true
+    },
+    {
+      "field": "ef-pbc",
+      "optional": true
+    },
+    {
+      "field": "ef-anr",
+      "optional": true
+    },
+    {
+      "field": "ef-puri",
+      "optional": true
+    },
+    {
+      "field": "ef-email",
+      "optional": true
+    },
+    {
+      "field": "ef-sne",
+      "optional": true
+    },
+    {
+      "field": "ef-uid",
+      "optional": true
+    },
+    {
+      "field": "ef-grp",
+      "optional": true
+    },
+    {
+      "field": "ef-ccp1",
+      "optional": true
+    },
+    {
+      "field": "df-multimedia",
+      "optional": true
+    },
+    {
+      "field": "ef-mml",
+      "optional": true
+    },
+    {
+      "field": "ef-mmdf",
+      "optional": true
+    },
+    {
+      "field": "df-mmss",
+      "optional": true
+    },
+    {
+      "field": "ef-mlpl",
+      "optional": true
+    },
+    {
+      "field": "ef-mspl",
+      "optional": true
+    },
+    {
+      "field": "ef-mmssmode",
+      "optional": true
+    },
+    {
+      "field": "df-mcs",
+      "optional": true
+    },
+    {
+      "field": "ef-mst",
+      "optional": true
+    },
+    {
+      "field": "ef-mcs-config",
+      "optional": true
+    },
+    {
+      "field": "df-v2x",
+      "optional": true
+    },
+    {
+      "field": "ef-vst",
+      "optional": true
+    },
+    {
+      "field": "ef-v2x-config",
+      "optional": true
+    },
+    {
+      "field": "ef-v2xp-pc5",
+      "optional": true
+    },
+    {
+      "field": "ef-v2xp-Uu",
+      "optional": true
+    },
+    {
+      "field": "df-a2x",
+      "optional": true
+    },
+    {
+      "field": "ef-ast",
+      "optional": true
+    },
+    {
+      "field": "ef-a2x-config",
+      "optional": true
+    },
+    {
+      "field": "ef-a2xp-pc5",
+      "optional": true
+    },
+    {
+      "field": "ef-a2x-ddaap-pc5",
+      "optional": true
+    },
+    {
+      "field": "ef-a2x-dc2p-pc5",
+      "optional": true
+    },
+    {
+      "field": "ef-a2xp-Uu",
+      "optional": true
+    }
+  ],
+  "PE-USIM": [
+    {
+      "field": "adf-usim",
+      "optional": false
+    },
+    {
+      "field": "ef-imsi",
+      "optional": false
+    },
+    {
+      "field": "ef-arr",
+      "optional": false
+    },
+    {
+      "field": "ef-keys",
+      "optional": true
+    },
+    {
+      "field": "ef-keysPS",
+      "optional": true
+    },
+    {
+      "field": "ef-hpplmn",
+      "optional": true
+    },
+    {
+      "field": "ef-ust",
+      "optional": false
+    },
+    {
+      "field": "ef-fdn",
+      "optional": true
+    },
+    {
+      "field": "ef-sms",
+      "optional": true
+    },
+    {
+      "field": "ef-smsp",
+      "optional": true
+    },
+    {
+      "field": "ef-smss",
+      "optional": true
+    },
+    {
+      "field": "ef-spn",
+      "optional": false
+    },
+    {
+      "field": "ef-est",
+      "optional": false
+    },
+    {
+      "field": "ef-start-hfn",
+      "optional": true
+    },
+    {
+      "field": "ef-threshold",
+      "optional": true
+    },
+    {
+      "field": "ef-psloci",
+      "optional": true
+    },
+    {
+      "field": "ef-acc",
+      "optional": false
+    },
+    {
+      "field": "ef-fplmn",
+      "optional": true
+    },
+    {
+      "field": "ef-loci",
+      "optional": true
+    },
+    {
+      "field": "ef-ad",
+      "optional": true
+    },
+    {
+      "field": "ef-ecc",
+      "optional": false
+    },
+    {
+      "field": "ef-netpar",
+      "optional": true
+    },
+    {
+      "field": "ef-epsloci",
+      "optional": true
+    },
+    {
+      "field": "ef-epsnsc",
+      "optional": true
+    }
+  ],
+  "PE-OPT-USIM": [
+    {
+      "field": "ef-li",
+      "optional": true
+    },
+    {
+      "field": "ef-acmax",
+      "optional": true
+    },
+    {
+      "field": "ef-acm",
+      "optional": true
+    },
+    {
+      "field": "ef-gid1",
+      "optional": true
+    },
+    {
+      "field": "ef-gid2",
+      "optional": true
+    },
+    {
+      "field": "ef-msisdn",
+      "optional": true
+    },
+    {
+      "field": "ef-puct",
+      "optional": true
+    },
+    {
+      "field": "ef-cbmi",
+      "optional": true
+    },
+    {
+      "field": "ef-cbmid",
+      "optional": true
+    },
+    {
+      "field": "ef-sdn",
+      "optional": true
+    },
+    {
+      "field": "ef-ext2",
+      "optional": true
+    },
+    {
+      "field": "ef-ext3",
+      "optional": true
+    },
+    {
+      "field": "ef-cbmir",
+      "optional": true
+    },
+    {
+      "field": "ef-plmnwact",
+      "optional": true
+    },
+    {
+      "field": "ef-oplmnwact",
+      "optional": true
+    },
+    {
+      "field": "ef-hplmnwact",
+      "optional": true
+    },
+    {
+      "field": "ef-dck",
+      "optional": true
+    },
+    {
+      "field": "ef-cnl",
+      "optional": true
+    },
+    {
+      "field": "ef-smsr",
+      "optional": true
+    },
+    {
+      "field": "ef-bdn",
+      "optional": true
+    },
+    {
+      "field": "ef-ext5",
+      "optional": true
+    },
+    {
+      "field": "ef-ccp2",
+      "optional": true
+    },
+    {
+      "field": "ef-ext4",
+      "optional": true
+    },
+    {
+      "field": "ef-acl",
+      "optional": true
+    },
+    {
+      "field": "ef-cmi",
+      "optional": true
+    },
+    {
+      "field": "ef-ici",
+      "optional": true
+    },
+    {
+      "field": "ef-oci",
+      "optional": true
+    },
+    {
+      "field": "ef-ict",
+      "optional": true
+    },
+    {
+      "field": "ef-oct",
+      "optional": true
+    },
+    {
+      "field": "ef-vgcs",
+      "optional": true
+    },
+    {
+      "field": "ef-vgcss",
+      "optional": true
+    },
+    {
+      "field": "ef-vbs",
+      "optional": true
+    },
+    {
+      "field": "ef-vbss",
+      "optional": true
+    },
+    {
+      "field": "ef-emlpp",
+      "optional": true
+    },
+    {
+      "field": "ef-aaem",
+      "optional": true
+    },
+    {
+      "field": "ef-hiddenkey",
+      "optional": true
+    },
+    {
+      "field": "ef-pnn",
+      "optional": true
+    },
+    {
+      "field": "ef-opl",
+      "optional": true
+    },
+    {
+      "field": "ef-mbdn",
+      "optional": true
+    },
+    {
+      "field": "ef-ext6",
+      "optional": true
+    },
+    {
+      "field": "ef-mbi",
+      "optional": true
+    },
+    {
+      "field": "ef-mwis",
+      "optional": true
+    },
+    {
+      "field": "ef-cfis",
+      "optional": true
+    },
+    {
+      "field": "ef-ext7",
+      "optional": true
+    },
+    {
+      "field": "ef-spdi",
+      "optional": true
+    },
+    {
+      "field": "ef-mmsn",
+      "optional": true
+    },
+    {
+      "field": "ef-ext8",
+      "optional": true
+    },
+    {
+      "field": "ef-mmsicp",
+      "optional": true
+    },
+    {
+      "field": "ef-mmsup",
+      "optional": true
+    },
+    {
+      "field": "ef-mmsucp",
+      "optional": true
+    },
+    {
+      "field": "ef-nia",
+      "optional": true
+    },
+    {
+      "field": "ef-vgcsca",
+      "optional": true
+    },
+    {
+      "field": "ef-vbsca",
+      "optional": true
+    },
+    {
+      "field": "ef-gbabp",
+      "optional": true
+    },
+    {
+      "field": "ef-msk",
+      "optional": true
+    },
+    {
+      "field": "ef-muk",
+      "optional": true
+    },
+    {
+      "field": "ef-ehplmn",
+      "optional": true
+    },
+    {
+      "field": "ef-gbanl",
+      "optional": true
+    },
+    {
+      "field": "ef-ehplmnpi",
+      "optional": true
+    },
+    {
+      "field": "ef-lrplmnsi",
+      "optional": true
+    },
+    {
+      "field": "ef-nafkca",
+      "optional": true
+    },
+    {
+      "field": "ef-spni",
+      "optional": true
+    },
+    {
+      "field": "ef-pnni",
+      "optional": true
+    },
+    {
+      "field": "ef-ncp-ip",
+      "optional": true
+    },
+    {
+      "field": "ef-ufc",
+      "optional": true
+    },
+    {
+      "field": "ef-nasconfig",
+      "optional": true
+    },
+    {
+      "field": "ef-uicciari",
+      "optional": true
+    },
+    {
+      "field": "ef-pws",
+      "optional": true
+    },
+    {
+      "field": "ef-fdnuri",
+      "optional": true
+    },
+    {
+      "field": "ef-bdnuri",
+      "optional": true
+    },
+    {
+      "field": "ef-sdnuri",
+      "optional": true
+    },
+    {
+      "field": "ef-ial",
+      "optional": true
+    },
+    {
+      "field": "ef-ips",
+      "optional": true
+    },
+    {
+      "field": "ef-ipd",
+      "optional": true
+    },
+    {
+      "field": "ef-epdgid",
+      "optional": true
+    },
+    {
+      "field": "ef-epdgselection",
+      "optional": true
+    },
+    {
+      "field": "ef-epdgidem",
+      "optional": true
+    },
+    {
+      "field": "ef-epdgselectionem",
+      "optional": true
+    },
+    {
+      "field": "ef-frompreferred",
+      "optional": true
+    },
+    {
+      "field": "ef-imsconfigdata",
+      "optional": true
+    },
+    {
+      "field": "ef-3gpppsdataoff",
+      "optional": true
+    },
+    {
+      "field": "ef-3gpppsdataoffservicelist",
+      "optional": true
+    },
+    {
+      "field": "ef-xcapconfigdata",
+      "optional": true
+    },
+    {
+      "field": "ef-earfcnlist",
+      "optional": true
+    },
+    {
+      "field": "ef-mudmidconfigdata",
+      "optional": true
+    },
+    {
+      "field": "ef-eaka",
+      "optional": true
+    },
+    {
+      "field": "ef-ocst",
+      "optional": true
+    },
+    {
+      "field": "ef-ac-gbauapi",
+      "optional": true
+    },
+    {
+      "field": "ef-imsdci",
+      "optional": true
+    }
+  ],
+  "PE-PHONEBOOK": [
+    {
+      "field": "df-phonebook",
+      "optional": false
+    },
+    {
+      "field": "ef-pbr",
+      "optional": true
+    },
+    {
+      "field": "ef-ext1",
+      "optional": true
+    },
+    {
+      "field": "ef-aas",
+      "optional": true
+    },
+    {
+      "field": "ef-gas",
+      "optional": true
+    },
+    {
+      "field": "ef-psc",
+      "optional": true
+    },
+    {
+      "field": "ef-cc",
+      "optional": true
+    },
+    {
+      "field": "ef-puid",
+      "optional": true
+    },
+    {
+      "field": "ef-iap",
+      "optional": true
+    },
+    {
+      "field": "ef-adn",
+      "optional": true
+    },
+    {
+      "field": "ef-pbc",
+      "optional": true
+    },
+    {
+      "field": "ef-anr",
+      "optional": true
+    },
+    {
+      "field": "ef-puri",
+      "optional": true
+    },
+    {
+      "field": "ef-email",
+      "optional": true
+    },
+    {
+      "field": "ef-sne",
+      "optional": true
+    },
+    {
+      "field": "ef-uid",
+      "optional": true
+    },
+    {
+      "field": "ef-grp",
+      "optional": true
+    },
+    {
+      "field": "ef-ccp1",
+      "optional": true
+    }
+  ],
+  "PE-GSM-ACCESS": [
+    {
+      "field": "df-gsm-access",
+      "optional": false
+    },
+    {
+      "field": "ef-kc",
+      "optional": true
+    },
+    {
+      "field": "ef-kcgprs",
+      "optional": true
+    },
+    {
+      "field": "ef-cpbcch",
+      "optional": true
+    },
+    {
+      "field": "ef-invscan",
+      "optional": true
+    }
+  ],
+  "PE-DF-5GS": [
+    {
+      "field": "df-df-5gs",
+      "optional": false
+    },
+    {
+      "field": "ef-5gs3gpploci",
+      "optional": true
+    },
+    {
+      "field": "ef-5gsn3gpploci",
+      "optional": true
+    },
+    {
+      "field": "ef-5gs3gppnsc",
+      "optional": true
+    },
+    {
+      "field": "ef-5gsn3gppnsc",
+      "optional": true
+    },
+    {
+      "field": "ef-5gauthkeys",
+      "optional": true
+    },
+    {
+      "field": "ef-uac-aic",
+      "optional": true
+    },
+    {
+      "field": "ef-suci-calc-info",
+      "optional": true
+    },
+    {
+      "field": "ef-opl5g",
+      "optional": true
+    },
+    {
+      "field": "ef-supinai",
+      "optional": true
+    },
+    {
+      "field": "ef-routing-indicator",
+      "optional": true
+    },
+    {
+      "field": "ef-ursp",
+      "optional": true
+    },
+    {
+      "field": "ef-tn3gppsnn",
+      "optional": true
+    },
+    {
+      "field": "ef-cag",
+      "optional": true
+    },
+    {
+      "field": "ef-sor-cmci",
+      "optional": true
+    },
+    {
+      "field": "ef-dri",
+      "optional": true
+    },
+    {
+      "field": "ef-5gsedrx",
+      "optional": true
+    },
+    {
+      "field": "ef-5gnswo-conf",
+      "optional": true
+    },
+    {
+      "field": "ef-mchpplmn",
+      "optional": true
+    },
+    {
+      "field": "ef-kausf-derivation",
+      "optional": true
+    }
+  ],
+  "PE-DF-SAIP": [
+    {
+      "field": "df-df-saip",
+      "optional": false
+    },
+    {
+      "field": "ef-suci-calc-info-usim",
+      "optional": true
+    }
+  ],
+  "PE-DF-SNPN": [
+    {
+      "field": "df-df-snpn",
+      "optional": false
+    },
+    {
+      "field": "ef-pws-snpn",
+      "optional": true
+    },
+    {
+      "field": "ef-nid",
+      "optional": true
+    }
+  ],
+  "PE-DF-5GPROSE": [
+    {
+      "field": "df-df-5g-prose",
+      "optional": false
+    },
+    {
+      "field": "ef-5g-prose-st",
+      "optional": true
+    },
+    {
+      "field": "ef-5g-prose-dd",
+      "optional": true
+    },
+    {
+      "field": "ef-5g-prose-dc",
+      "optional": true
+    },
+    {
+      "field": "ef-5g-prose-u2nru",
+      "optional": true
+    },
+    {
+      "field": "ef-5g-prose-ru",
+      "optional": true
+    },
+    {
+      "field": "ef-5g-prose-uir",
+      "optional": true
+    },
+    {
+      "field": "ef-5g-prose-u2uru",
+      "optional": true
+    },
+    {
+      "field": "ef-5g-prose-eu",
+      "optional": true
+    }
+  ],
+  "PE-ISIM": [
+    {
+      "field": "adf-isim",
+      "optional": false
+    },
+    {
+      "field": "ef-impi",
+      "optional": false
+    },
+    {
+      "field": "ef-impu",
+      "optional": false
+    },
+    {
+      "field": "ef-domain",
+      "optional": false
+    },
+    {
+      "field": "ef-ist",
+      "optional": false
+    },
+    {
+      "field": "ef-ad",
+      "optional": true
+    },
+    {
+      "field": "ef-arr",
+      "optional": false
+    }
+  ],
+  "PE-OPT-ISIM": [
+    {
+      "field": "ef-pcscf",
+      "optional": true
+    },
+    {
+      "field": "ef-sms",
+      "optional": true
+    },
+    {
+      "field": "ef-smsp",
+      "optional": true
+    },
+    {
+      "field": "ef-smss",
+      "optional": true
+    },
+    {
+      "field": "ef-smsr",
+      "optional": true
+    },
+    {
+      "field": "ef-gbabp",
+      "optional": true
+    },
+    {
+      "field": "ef-gbanl",
+      "optional": true
+    },
+    {
+      "field": "ef-nafkca",
+      "optional": true
+    },
+    {
+      "field": "ef-uicciari",
+      "optional": true
+    },
+    {
+      "field": "ef-frompreferred",
+      "optional": true
+    },
+    {
+      "field": "ef-imsconfigdata",
+      "optional": true
+    },
+    {
+      "field": "ef-xcapconfigdata",
+      "optional": true
+    },
+    {
+      "field": "ef-webrtcuri",
+      "optional": true
+    },
+    {
+      "field": "ef-mudmidconfigdata",
+      "optional": true
+    },
+    {
+      "field": "ef-ac-gbauapi",
+      "optional": true
+    },
+    {
+      "field": "ef-imsdci",
+      "optional": true
+    }
+  ],
+  "PE-CSIM": [
+    {
+      "field": "adf-csim",
+      "optional": false
+    },
+    {
+      "field": "ef-arr",
+      "optional": false
+    },
+    {
+      "field": "ef-call-count",
+      "optional": false
+    },
+    {
+      "field": "ef-imsi-m",
+      "optional": false
+    },
+    {
+      "field": "ef-imsi-t",
+      "optional": false
+    },
+    {
+      "field": "ef-tmsi",
+      "optional": false
+    },
+    {
+      "field": "ef-ah",
+      "optional": false
+    },
+    {
+      "field": "ef-aop",
+      "optional": false
+    },
+    {
+      "field": "ef-aloc",
+      "optional": false
+    },
+    {
+      "field": "ef-cdmahome",
+      "optional": false
+    },
+    {
+      "field": "ef-znregi",
+      "optional": false
+    },
+    {
+      "field": "ef-snregi",
+      "optional": false
+    },
+    {
+      "field": "ef-distregi",
+      "optional": false
+    },
+    {
+      "field": "ef-accolc",
+      "optional": false
+    },
+    {
+      "field": "ef-term",
+      "optional": false
+    },
+    {
+      "field": "ef-acp",
+      "optional": false
+    },
+    {
+      "field": "ef-prl",
+      "optional": false
+    },
+    {
+      "field": "ef-ruimid",
+      "optional": false
+    },
+    {
+      "field": "ef-csim-st",
+      "optional": false
+    },
+    {
+      "field": "ef-spc",
+      "optional": false
+    },
+    {
+      "field": "ef-otapaspc",
+      "optional": false
+    },
+    {
+      "field": "ef-namlock",
+      "optional": false
+    },
+    {
+      "field": "ef-ota",
+      "optional": false
+    },
+    {
+      "field": "ef-sp",
+      "optional": false
+    },
+    {
+      "field": "ef-esn-meid-me",
+      "optional": false
+    },
+    {
+      "field": "ef-li",
+      "optional": false
+    },
+    {
+      "field": "ef-usgind",
+      "optional": false
+    },
+    {
+      "field": "ef-ad",
+      "optional": false
+    },
+    {
+      "field": "ef-max-prl",
+      "optional": false
+    },
+    {
+      "field": "ef-spcs",
+      "optional": false
+    },
+    {
+      "field": "ef-mecrp",
+      "optional": false
+    },
+    {
+      "field": "ef-home-tag",
+      "optional": false
+    },
+    {
+      "field": "ef-group-tag",
+      "optional": false
+    },
+    {
+      "field": "ef-specific-tag",
+      "optional": false
+    },
+    {
+      "field": "ef-call-prompt",
+      "optional": false
+    }
+  ],
+  "PE-OPT-CSIM": [
+    {
+      "field": "ef-ssci",
+      "optional": true
+    },
+    {
+      "field": "ef-fdn",
+      "optional": true
+    },
+    {
+      "field": "ef-sms",
+      "optional": true
+    },
+    {
+      "field": "ef-smsp",
+      "optional": true
+    },
+    {
+      "field": "ef-smss",
+      "optional": true
+    },
+    {
+      "field": "ef-ssfc",
+      "optional": true
+    },
+    {
+      "field": "ef-spn",
+      "optional": true
+    },
+    {
+      "field": "ef-mdn",
+      "optional": true
+    },
+    {
+      "field": "ef-ecc",
+      "optional": true
+    },
+    {
+      "field": "ef-me3gpdopc",
+      "optional": true
+    },
+    {
+      "field": "ef-3gpdopm",
+      "optional": true
+    },
+    {
+      "field": "ef-sipcap",
+      "optional": true
+    },
+    {
+      "field": "ef-mipcap",
+      "optional": true
+    },
+    {
+      "field": "ef-sipupp",
+      "optional": true
+    },
+    {
+      "field": "ef-mipupp",
+      "optional": true
+    },
+    {
+      "field": "ef-sipsp",
+      "optional": true
+    },
+    {
+      "field": "ef-mipsp",
+      "optional": true
+    },
+    {
+      "field": "ef-sippapss",
+      "optional": true
+    },
+    {
+      "field": "ef-puzl",
+      "optional": true
+    },
+    {
+      "field": "ef-maxpuzl",
+      "optional": true
+    },
+    {
+      "field": "ef-hrpdcap",
+      "optional": true
+    },
+    {
+      "field": "ef-hrpdupp",
+      "optional": true
+    },
+    {
+      "field": "ef-csspr",
+      "optional": true
+    },
+    {
+      "field": "ef-atc",
+      "optional": true
+    },
+    {
+      "field": "ef-eprl",
+      "optional": true
+    },
+    {
+      "field": "ef-bcsmscfg",
+      "optional": true
+    },
+    {
+      "field": "ef-bcsmspref",
+      "optional": true
+    },
+    {
+      "field": "ef-bcsmstable",
+      "optional": true
+    },
+    {
+      "field": "ef-bcsmsp",
+      "optional": true
+    },
+    {
+      "field": "ef-bakpara",
+      "optional": true
+    },
+    {
+      "field": "ef-upbakpara",
+      "optional": true
+    },
+    {
+      "field": "ef-mmsn",
+      "optional": true
+    },
+    {
+      "field": "ef-ext8",
+      "optional": true
+    },
+    {
+      "field": "ef-mmsicp",
+      "optional": true
+    },
+    {
+      "field": "ef-mmsup",
+      "optional": true
+    },
+    {
+      "field": "ef-mmsucp",
+      "optional": true
+    },
+    {
+      "field": "ef-auth-capability",
+      "optional": true
+    },
+    {
+      "field": "ef-3gcik",
+      "optional": true
+    },
+    {
+      "field": "ef-dck",
+      "optional": true
+    },
+    {
+      "field": "ef-gid1",
+      "optional": true
+    },
+    {
+      "field": "ef-gid2",
+      "optional": true
+    },
+    {
+      "field": "ef-cdmacnl",
+      "optional": true
+    },
+    {
+      "field": "ef-sf-euimid",
+      "optional": true
+    },
+    {
+      "field": "ef-est",
+      "optional": true
+    },
+    {
+      "field": "ef-hidden-key",
+      "optional": true
+    },
+    {
+      "field": "ef-lcsver",
+      "optional": true
+    },
+    {
+      "field": "ef-lcscp",
+      "optional": true
+    },
+    {
+      "field": "ef-sdn",
+      "optional": true
+    },
+    {
+      "field": "ef-ext2",
+      "optional": true
+    },
+    {
+      "field": "ef-ext3",
+      "optional": true
+    },
+    {
+      "field": "ef-ici",
+      "optional": true
+    },
+    {
+      "field": "ef-oci",
+      "optional": true
+    },
+    {
+      "field": "ef-ext5",
+      "optional": true
+    },
+    {
+      "field": "ef-ccp2",
+      "optional": true
+    },
+    {
+      "field": "ef-applabels",
+      "optional": true
+    },
+    {
+      "field": "ef-model",
+      "optional": true
+    },
+    {
+      "field": "ef-rc",
+      "optional": true
+    },
+    {
+      "field": "ef-smscap",
+      "optional": true
+    },
+    {
+      "field": "ef-mipflags",
+      "optional": true
+    },
+    {
+      "field": "ef-3gpduppext",
+      "optional": true
+    },
+    {
+      "field": "ef-ipv6cap",
+      "optional": true
+    },
+    {
+      "field": "ef-tcpconfig",
+      "optional": true
+    },
+    {
+      "field": "ef-dgc",
+      "optional": true
+    },
+    {
+      "field": "ef-wapbrowsercp",
+      "optional": true
+    },
+    {
+      "field": "ef-wapbrowserbm",
+      "optional": true
+    },
+    {
+      "field": "ef-mmsconfig",
+      "optional": true
+    },
+    {
+      "field": "ef-jdl",
+      "optional": true
+    }
+  ],
+  "PE-EAP": [
+    {
+      "field": "df-eap",
+      "optional": false
+    },
+    {
+      "field": "ef-eapkeys",
+      "optional": true
+    },
+    {
+      "field": "ef-eapstatus",
+      "optional": false
+    },
+    {
+      "field": "ef-puid",
+      "optional": true
+    },
+    {
+      "field": "ef-ps",
+      "optional": true
+    },
+    {
+      "field": "ef-curid",
+      "optional": true
+    },
+    {
+      "field": "ef-reid",
+      "optional": true
+    },
+    {
+      "field": "ef-realm",
+      "optional": true
+    }
+  ],
+  "PE-IoT": [
+    {
+      "field": "mf",
+      "optional": true
+    },
+    {
+      "field": "ef-pl",
+      "optional": true
+    },
+    {
+      "field": "ef-iccid",
+      "optional": true
+    },
+    {
+      "field": "ef-dir",
+      "optional": true
+    },
+    {
+      "field": "ef-arr",
+      "optional": true
+    },
+    {
+      "field": "ef-umpc",
+      "optional": true
+    },
+    {
+      "field": "adf-usim",
+      "optional": true
+    },
+    {
+      "field": "ef-imsi",
+      "optional": false
+    },
+    {
+      "field": "ef-arr-usim",
+      "optional": true
+    },
+    {
+      "field": "ef-keys",
+      "optional": true
+    },
+    {
+      "field": "ef-keysPS",
+      "optional": true
+    },
+    {
+      "field": "ef-hpplmn",
+      "optional": true
+    },
+    {
+      "field": "ef-ust",
+      "optional": true
+    },
+    {
+      "field": "ef-start-hfn",
+      "optional": true
+    },
+    {
+      "field": "ef-threshold",
+      "optional": true
+    },
+    {
+      "field": "ef-psloci",
+      "optional": true
+    },
+    {
+      "field": "ef-acc",
+      "optional": false
+    },
+    {
+      "field": "ef-fplmn",
+      "optional": true
+    },
+    {
+      "field": "ef-loci",
+      "optional": true
+    },
+    {
+      "field": "ef-ad",
+      "optional": true
+    },
+    {
+      "field": "ef-ecc",
+      "optional": true
+    },
+    {
+      "field": "ef-netpar",
+      "optional": true
+    }
+  ],
+  "PE-OPT-IoT": [
+    {
+      "field": "ef-fdn",
+      "optional": true
+    },
+    {
+      "field": "ef-sms",
+      "optional": true
+    },
+    {
+      "field": "ef-smsp",
+      "optional": true
+    },
+    {
+      "field": "ef-smss",
+      "optional": true
+    },
+    {
+      "field": "ef-spn",
+      "optional": true
+    },
+    {
+      "field": "ef-est",
+      "optional": true
+    },
+    {
+      "field": "ef-oplmnwact",
+      "optional": true
+    },
+    {
+      "field": "ef-hplmnwact",
+      "optional": true
+    },
+    {
+      "field": "ef-ehplmn",
+      "optional": true
+    },
+    {
+      "field": "ef-epsloci",
+      "optional": true
+    },
+    {
+      "field": "ef-epsnsc",
+      "optional": true
+    },
+    {
+      "field": "df-df-5gs",
+      "optional": true
+    },
+    {
+      "field": "ef-5gs3gpploci",
+      "optional": true
+    },
+    {
+      "field": "ef-5gsn3gpploci",
+      "optional": true
+    },
+    {
+      "field": "ef-5gs3gppnsc",
+      "optional": true
+    },
+    {
+      "field": "ef-5gsn3gppnsc",
+      "optional": true
+    },
+    {
+      "field": "ef-5gauthkeys",
+      "optional": true
+    },
+    {
+      "field": "ef-uac-aic",
+      "optional": true
+    },
+    {
+      "field": "ef-suci-calc-info",
+      "optional": true
+    },
+    {
+      "field": "ef-opl5g",
+      "optional": true
+    },
+    {
+      "field": "ef-supi-nai",
+      "optional": true
+    },
+    {
+      "field": "ef-routing-indicator",
+      "optional": true
+    },
+    {
+      "field": "ef-ursp",
+      "optional": true
+    },
+    {
+      "field": "ef-tn3gppsnn",
+      "optional": true
+    },
+    {
+      "field": "df-df-saip",
+      "optional": true
+    },
+    {
+      "field": "ef-suci-calc-info-usim",
+      "optional": true
+    }
+  ],
+  "PE-SSIM": [
+    {
+      "field": "adf-ssim",
+      "optional": false
+    },
+    {
+      "field": "ef-arr",
+      "optional": false
+    },
+    {
+      "field": "ef-eapId",
+      "optional": false
+    },
+    {
+      "field": "ef-nssai",
+      "optional": false
+    },
+    {
+      "field": "ef-eapStatus",
+      "optional": false
+    }
+  ],
+  "PE-GenericFileManagement": [
+    {
+      "field": "OF",
+      "optional": false
+    }
+  ],
+  "PE-PINCodes": [
+    {
+      "field": "temporary",
+      "optional": false
+    }
+  ]
+}
