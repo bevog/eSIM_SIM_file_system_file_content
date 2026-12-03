@@ -1,41 +1,458 @@
 # eSIM Profile File System — Hierarchical Index
 
-Generated from PI V3.4.1 Annex A templates (see Excel `File_Catalog` for full attributes).
+Auto-generated from PI V3.4.1 Annex A templates (see Excel `File_Catalog` for full attributes).
 
-## MF (`3F00`)
+Regenerate: `python3 scripts/build_excel.py`
 
-- `2F05` EF_PL  
-- `2FE2` EF_ICCID  
-- `2F00` EF_DIR  
-- `2F06` EF_ARR  
-- `2F08` EF_UMPC  
-- `7F11` DF_CD → LAUNCHPAD, ICON  
-- `7F10` DF_TELECOM → ARR, RMA, SUME, ICE_*, PSISMSC, GRAPHICS, PHONEBOOK, MULTIMEDIA, MMSS, MCS, V2X, A2X  
-- `ADF_USIM` (temporary FID)  
-- `ADF_ISIM`  
-- `ADF_CSIM`  
-- `ADF_SSIM`  
-- `DF_EAP`  
+## Full profile (`Profile_Family = Full`)
 
-## ADF_USIM (mandatory PE-USIM)
-
-IMSI, ARR, KEYS, KEYSPS, HPPLMN, UST, FDN, SMS, SMSP, SMSS, SPN, EST, START-HFN, THRESHOLD, PSLOCI, ACC, FPLMN, LOCI, AD, ECC, NETPAR, EPSLOCI, EPSNSC  
-
-Plus OPT-USIM (~89 EFs), DF_PHONEBOOK, DF_GSM-ACCESS (`5F3B`), DF_5GS (`5FC0`), DF_SAIP (`5FD0`), DF_SNPN (`5FE0`), DF_5G_ProSe (`5FF0`).
-
-## ADF_ISIM
-
-IMPI, IMPU, Domain, IST, AD, ARR + optional SMS/GBA/IMS config EFs  
-
-## ADF_CSIM
-
-CDMA NAA mandatory set (~35) + optional (~67)  
+- **`3F00` MF** (MF)
+  - `2F00` EF_DIR — Linear Fixed
+  - `2F05` EF_PL — Transparent
+  - `2F06` EF_ARR — Linear Fixed
+  - `2F08` EF_UMPC — Transparent
+  - `2FE2` EF_ICCID — Transparent
+  - **`7F10` DF_TELECOM** (DF)
+    - **`5F3A` DF_PHONEBOOK** (DF)
+      - `4F22` EF_PSC — Transparent
+      - `4F23` EF_CC — Transparent
+      - `4F24` EF_PUID — Transparent
+      - `4F30` EF_PBR — Linear Fixed
+      - `4F38-4F3F` EF_EXT1 — Linear Fixed
+      - `4F40-4F47` EF_AAS — Linear Fixed
+      - `4F48-4F4F` EF_GAS — Linear Fixed
+      - `4F50-4F57` EF_IAP — Linear Fixed
+      - `4F58-4F5F` EF_ADN — Linear Fixed
+      - `4F60-4F67` EF_PBC — Linear Fixed
+      - `4F68-4F6F` EF_ANR — Linear Fixed
+      - `4F70-4F77` EF_PURI — Linear Fixed
+      - `4F78-4F7F` EF_EMAIL — Linear Fixed
+      - `4F80-4F87` EF_SNE — Linear Fixed
+      - `4F88-4F8F` EF_UID — Linear Fixed
+      - `4F90-4F97` EF_GRP — Linear Fixed
+      - `4F98-4F9F` EF_CCP1 — Linear Fixed
+    - **`5F3B` DF_MULTIMEDIA** (DF)
+      - `4F47` EF_MML — BER-TLV
+      - `4F48` EF_MMDF — BER-TLV
+    - **`5F3C` DF_MMSS** (DF)
+      - `4F20` EF_MLPL — Transparent
+      - `4F21` EF_MSPL — Transparent
+      - `4F22` EF_MMSSMODE — Transparent
+    - **`5F3D` DF_MCS** (DF)
+      - `4F01` EF_MST — Transparent
+      - `4F02` EF_MCSCONFIG — BER-TLV
+    - **`5F3E` DF_V2X** (DF)
+      - `4F01` EF_VST — Transparent
+      - `4F02` EF_V2X_CONFIG — BER-TLV
+      - `4F03` EF_V2XP_PC5 — Transparent
+      - `4F04` EF_V2XP_Uu — Transparent
+    - **`5F3F` DF_A2X** (DF)
+      - `4F01` EF_AST — Transparent
+      - `4F02` EF_A2X_CONFIG — Transparent
+      - `4F03` EF_A2XP_PC5 — Transparent
+      - `4F04` EF_A2X_DDAAP_PC5 — Transparent
+      - `4F05` EF_A2X_DC2P_PC5 — Transparent
+      - `4F06` EF_A2XP_Uu — Transparent
+    - **`5F50` DF_GRAPHICS** (DF)
+      - `4F01` EF_LAUNCH_SCWS — Transparent
+      - `4F20` EF_IMG — Linear Fixed
+      - `4F21` EF_ICE_GRAPHICS — BER-TLV
+      - `4F40-4F7F` EF_IIDF — Transparent
+      - `4F80-4FBF` EF_ICON — Transparent
+    - `6F06` EF_ARR — Linear Fixed
+    - `6F53` EF_RMA — Linear Fixed
+    - `6F54` EF_SUME — Transparent
+    - `6FE0` EF_ICE_DN — Linear Fixed
+    - `6FE1` EF_ICE_FF — Linear Fixed
+    - `6FE5` EF_PSISMSC — Linear Fixed
+  - **`7F11` DF_CD** (DF)
+    - `6F01` EF_LAUNCHPAD — Transparent
+    - `6F40-6F7F` EF_ICON — Transparent
+  - **`XXXX` ADF_CSIM** (ADF)
+    - `6F06` EF_ARR — Linear Fixed
+    - `6F21` EF_CALL_COUNT — Cyclic
+    - `6F22` EF_IMSI_M — Transparent
+    - `6F23` EF_IMSI_T — Transparent
+    - `6F24` EF_TMSI — Transparent
+    - `6F25` EF_AH — Transparent
+    - `6F26` EF_AOP — Transparent
+    - `6F27` EF_ALOC — Transparent
+    - `6F28` EF_CDMAHOME — Linear Fixed
+    - `6F29` EF_ZNREGI — Linear Fixed
+    - `6F2A` EF_SNREGI — Transparent
+    - `6F2B` EF_DISTREGI — Transparent
+    - `6F2C` EF_ACCOLC — Transparent
+    - `6F2D` EF_TERM — Transparent
+    - `6F2E` EF_SSCI — Transparent
+    - `6F2F` EF_ACP — Transparent
+    - `6F30` EF_PRL — Transparent
+    - `6F31` EF_RUIMID — Transparent
+    - `6F32` EF_CSIM_ST — Transparent
+    - `6F33` EF_SPC — Transparent
+    - `6F34` EF_OTAPASPC — Transparent
+    - `6F35` EF_NAMLOCK — Transparent
+    - `6F36` EF_OTA — Transparent
+    - `6F37` EF_SP — Transparent
+    - `6F38` EF_ESN_MEID_ME — Transparent
+    - `6F3A` EF_LI — Transparent
+    - `6F3B` EF_FDN — Linear Fixed
+    - `6F3C` EF_SMS — Linear Fixed
+    - `6F3D` EF_SMSP — Linear Fixed
+    - `6F3E` EF_SMSS — Transparent
+    - `6F3F` EF_SSFC — Transparent
+    - `6F41` EF_SPN — Transparent
+    - `6F42` EF_USGIND — Transparent
+    - `6F43` EF_AD — Transparent
+    - `6F44` EF_MDN — Linear Fixed
+    - `6F45` EF_MAX_PRL — Transparent
+    - `6F46` EF_SPCS — Transparent
+    - `6F47` EF_ECC — Transparent
+    - `6F48` EF_ME3GPDOPC — Transparent
+    - `6F49` EF_3GPDOPM — Transparent
+    - `6F4A` EF_SIPCAP — Transparent
+    - `6F4B` EF_MIPCAP — Transparent
+    - `6F4C` EF_SIPUPP — Transparent
+    - `6F4D` EF_MIPUPP — Transparent
+    - `6F4E` EF_SIPSP — Transparent
+    - `6F4F` EF_MIPSP — Transparent
+    - `6F50` EF_SIPPAPSS — Transparent
+    - `6F53` EF_PUZL — Transparent
+    - `6F54` EF_MAXPUZL — Transparent
+    - `6F55` EF_MECRP — Transparent
+    - `6F56` EF_HRPDCAP — Transparent
+    - `6F57` EF_HRPDUPP — Transparent
+    - `6F58` EF_CSSPR — Transparent
+    - `6F59` EF_ATC — Transparent
+    - `6F5A` EF_EPRL — Transparent
+    - `6F5B` EF_BCSMScfg — Transparent
+    - `6F5C` EF_BCSMSpref — Transparent
+    - `6F5D` EF_BCSMStable — Linear Fixed
+    - `6F5E` EF_BCSMSp — Linear Fixed
+    - `6F63` EF_BAKPARA — Linear Fixed
+    - `6F64` EF_UpBAKPARA — Cyclic
+    - `6F65` EF_MMSN — Linear Fixed
+    - `6F66` EF_EXT8 — Linear Fixed
+    - `6F67` EF_MMSICP — Transparent
+    - `6F68` EF_MMSUP — Linear Fixed
+    - `6F69` EF_MMSUCP — Transparent
+    - `6F6A` EF_AUTH_CAPABILITY — Linear Fixed
+    - `6F6B` EF_3GCIK — Transparent
+    - `6F6C` EF_DCK — Transparent
+    - `6F6D` EF_GID1 — Transparent
+    - `6F6E` EF_GID2 — Transparent
+    - `6F6F` EF_CDMACNL — Transparent
+    - `6F70` EF_HOME_TAG — Transparent
+    - `6F71` EF_GROUP_TAG — Transparent
+    - `6F72` EF_SPECIFIC_TAG — Transparent
+    - `6F73` EF_CALL_PROMPT — Transparent
+    - `6F74` EF_SF_EUIMID — Transparent
+    - `6F75` EF_EST — Transparent
+    - `6F76` EF_HIDDEN_KEY — Transparent
+    - `6F77` EF_LCSVER — Transparent
+    - `6F78` EF_LCSCP — Transparent
+    - `6F79` EF_SDN — Linear Fixed
+    - `6F7A` EF_EXT2 — Linear Fixed
+    - `6F7B` EF_EXT3 — Linear Fixed
+    - `6F7C` EF_ICI — Cyclic
+    - `6F7D` EF_OCI — Cyclic
+    - `6F7E` EF_EXT5 — Linear Fixed
+    - `6F7F` EF_CCP2 — Linear Fixed
+    - `6F80` EF_AppLabels — Transparent
+    - `6F81` EF_MODEL — Transparent
+    - `6F82` EF_RC — Transparent
+    - `6F83` EF_SMSCAP — Transparent
+    - `6F84` EF_MIPFlags — Transparent
+    - `6F85` EF_3GPDUPPExt — Transparent
+    - `6F87` EF_IPV6CAP — Transparent
+    - `6F88` EF_TCPConfig — Transparent
+    - `6F89` EF_DGC — Transparent
+    - `6F8A` EF_WAPBrowserCP — Transparent
+    - `6F8B` EF_WAPBrowserBM — Transparent
+    - `6F8C` EF_MMSConfig — Transparent
+    - `6F8D` EF_JDL — Transparent
+  - **`XXXX` ADF_ISIM** (ADF)
+    - `6F02` EF_IMPI — Transparent
+    - `6F03` EF_Domain — Transparent
+    - `6F04` EF_IMPU — Linear Fixed
+    - `6F06` EF_ARR — Linear Fixed
+    - `6F07` EF_IST — Transparent
+    - `6F09` EF_PCSCF — Linear Fixed
+    - `6F0A` EF_AC_GBAUAPI — Linear Fixed
+    - `6F0B` EF_IMSDCI — Transparent
+    - `6F3C` EF_SMS — Linear Fixed
+    - `6F42` EF_SMSP — Linear Fixed
+    - `6F43` EF_SMSS — Transparent
+    - `6F47` EF_SMSR — Linear Fixed
+    - `6FAD` EF_AD — Transparent
+    - `6FD5` EF_GBABP — Transparent
+    - `6FD7` EF_GBANL — Linear Fixed
+    - `6FDD` EF_NAFKCA — Linear Fixed
+    - `6FE7` EF_UICCIARI — Linear Fixed
+    - `6FF7` EF_FromPreferred — Transparent
+    - `6FF8` EF_IMSConfigData — BER-TLV
+    - `6FFA` EF_WebRTCURI — Linear Fixed
+    - `6FFC` EF_XCAPConfigData — BER-TLV
+    - `6FFE` EF_MuDMiDConfigData — BER-TLV
+  - **`XXXX` ADF_SSIM** (ADF)
+    - `6F01` EF_EAPID — Transparent
+    - `6F02` EF_NSSAI — Linear Fixed
+    - `6F03` EF_EAPSTATUS — Linear Fixed
+    - `6F06` EF_ARR — Linear Fixed
+  - **`XXXX` ADF_USIM** (ADF)
+    - **`5F3A` DF_PHONEBOOK** (DF)
+      - `4F22` EF_PSC — Transparent
+      - `4F23` EF_CC — Transparent
+      - `4F24` EF_PUID — Transparent
+      - `4F30` EF_PBR — Linear Fixed
+      - `4F38-4F3F` EF_EXT1 — Linear Fixed
+      - `4F40-4F47` EF_AAS — Linear Fixed
+      - `4F48-4F4F` EF_GAS — Linear Fixed
+      - `4F50-4F57` EF_IAP — Linear Fixed
+      - `4F58-4F5F` EF_ADN — Linear Fixed
+      - `4F60-4F67` EF_PBC — Linear Fixed
+      - `4F68-4F6F` EF_ANR — Linear Fixed
+      - `4F70-4F77` EF_PURI — Linear Fixed
+      - `4F78-4F7F` EF_EMAIL — Linear Fixed
+      - `4F80-4F87` EF_SNE — Linear Fixed
+      - `4F88-4F8F` EF_UID — Linear Fixed
+      - `4F90-4F97` EF_GRP — Linear Fixed
+      - `4F98-4F9F` EF_CCP1 — Linear Fixed
+    - **`5F3B` DF_GSM_ACCESS** (DF)
+      - `4F20` EF_Kc — Transparent
+      - `4F52` EF_KcGPRS — Transparent
+      - `4F63` EF_CPBCCH — Transparent
+      - `4F64` EF_InvScan — Transparent
+    - **`5FC0` DF_5GS** (DF)
+      - `4F01` EF_5GS3GPPLOCI — Transparent
+      - `4F02` EF_5GSN3GPPLOCI — Transparent
+      - `4F03` EF_5GS3GPPNSC — Linear Fixed
+      - `4F04` EF_5GSN3GPPNSC — Linear Fixed
+      - `4F05` EF_5GAUTHKEYS — Transparent
+      - `4F06` EF_UAC_AIC — Transparent
+      - `4F07` EF_SUCI_Calc_Info — Transparent
+      - `4F08` EF_OPL5G — Linear Fixed
+      - `4F09` EF_SUPINAI — Transparent
+      - `4F0A` EF_Routing_Indicator — Transparent
+      - `4F0B` EF_URSP — BER-TLV
+      - `4F0C` EF_TN3GPPSNN — Transparent
+      - `4F0D` EF_CAG — Transparent
+      - `4F0E` EF_SOR_CMCI — Transparent
+      - `4F0F` EF_DRI — Transparent
+      - `4F10` EF_5GSEDRX — Transparent
+      - `4F11` EF_5GNSWO_CONF — Transparent
+      - `4F15` EF_MCHPPLMN — Transparent
+      - `4F16` EF_KAUSF_DERIVATION — Transparent
+    - **`5FD0` DF_SAIP** (DF)
+      - `4F01` EF_SUCI_Calc_Info_USIM — Transparent
+    - **`5FE0` DF_SNPN** (DF)
+      - `4F01` EF_PWS_SNPN — Transparent
+      - `4F02` EF_NID — Linear Fixed
+    - **`5FF0` DF_5G_ProSe** (DF)
+      - `4F01` EF_5G_PROSE_ST — Transparent
+      - `4F02` EF_5G_PROSE_DD — Transparent
+      - `4F03` EF_5G_PROSE_DC — Transparent
+      - `4F04` EF_5G_PROSE_U2NRU — Transparent
+      - `4F05` EF_5G_PROSE_RU — Transparent
+      - `4F06` EF_5G_PROSE_UIR — Transparent
+      - `4F07` EF_5G_PROSE_U2URU — Transparent
+      - `4F08` EF_5G_PROSE_EU — Transparent
+    - `6F01` EF_eAKA — Transparent
+    - `6F02` EF_OCST — Transparent
+    - `6F05` EF_LI — Transparent
+    - `6F06` EF_ARR — Linear Fixed
+    - `6F07` EF_IMSI — Transparent
+    - `6F08` EF_KEYS — Transparent
+    - `6F09` EF_KEYSPS — Transparent
+    - `6F0A` EF_AC_GBAUAPI — Linear Fixed
+    - `6F0B` EF_IMSDCI — Transparent
+    - `6F2C` EF_DCK — Transparent
+    - `6F31` EF_HPPLMN — Transparent
+    - `6F32` EF_CNL — Transparent
+    - `6F37` EF_ACMmax — Transparent
+    - `6F38` EF_UST — Transparent
+    - `6F39` EF_ACM — Cyclic
+    - `6F3B` EF_FDN — Linear Fixed
+    - `6F3C` EF_SMS — Linear Fixed
+    - `6F3E` EF_GID1 — Transparent
+    - `6F3F` EF_GID2 — Transparent
+    - `6F40` EF_MSISDN — Linear Fixed
+    - `6F41` EF_PUCT — Transparent
+    - `6F42` EF_SMSP — Linear Fixed
+    - `6F43` EF_SMSS — Transparent
+    - `6F45` EF_CBMI — Transparent
+    - `6F46` EF_SPN — Transparent
+    - `6F47` EF_SMSR — Linear Fixed
+    - `6F48` EF_CBMID — Transparent
+    - `6F49` EF_SDN — Linear Fixed
+    - `6F4B` EF_EXT2 — Linear Fixed
+    - `6F4C` EF_EXT3 — Linear Fixed
+    - `6F4D` EF_BDN — Linear Fixed
+    - `6F4E` EF_EXT5 — Linear Fixed
+    - `6F4F` EF_CCP2 — Linear Fixed
+    - `6F50` EF_CBMIR — Transparent
+    - `6F55` EF_EXT4 — Linear Fixed
+    - `6F56` EF_EST — Transparent
+    - `6F57` EF_ACL — Transparent
+    - `6F58` EF_CMI — Linear Fixed
+    - `6F5B` EF_START_HFN — Transparent
+    - `6F5C` EF_THRESHOLD — Transparent
+    - `6F60` EF_PLMNwAct — Transparent
+    - `6F61` EF_OPLMNwAcT — Transparent
+    - `6F62` EF_HPLMNwAcT — Transparent
+    - `6F73` EF_PSLOCI — Transparent
+    - `6F78` EF_ACC — Transparent
+    - `6F7B` EF_FPLMN — Transparent
+    - `6F7E` EF_LOCI — Transparent
+    - `6F80` EF_ICI — Cyclic
+    - `6F81` EF_OCI — Cyclic
+    - `6F82` EF_ICT — Cyclic
+    - `6F83` EF_OCT — Cyclic
+    - `6FAD` EF_AD — Transparent
+    - `6FB1` EF_VGCS — Transparent
+    - `6FB2` EF_VGCSS — Transparent
+    - `6FB3` EF_VBS — Transparent
+    - `6FB4` EF_VBSS — Transparent
+    - `6FB5` EF_eMLPP — Transparent
+    - `6FB6` EF_AaeM — Transparent
+    - `6FB7` EF_ECC — Linear Fixed
+    - `6FC3` EF_HiddenKey — Transparent
+    - `6FC4` EF_NETPAR — Transparent
+    - `6FC5` EF_PNN — Linear Fixed
+    - `6FC6` EF_OPL — Linear Fixed
+    - `6FC7` EF_MBDN — Linear Fixed
+    - `6FC8` EF_EXT6 — Linear Fixed
+    - `6FC9` EF_MBI — Linear Fixed
+    - `6FCA` EF_MWIS — Linear Fixed
+    - `6FCB` EF_CFIS — Linear Fixed
+    - `6FCC` EF_EXT7 — Linear Fixed
+    - `6FCD` EF_SPDI — Transparent
+    - `6FCE` EF_MMSN — Linear Fixed
+    - `6FCF` EF_EXT8 — Linear Fixed
+    - `6FD0` EF_MMSICP — Transparent
+    - `6FD1` EF_MMSUP — Linear Fixed
+    - `6FD2` EF_MMSUCP — Transparent
+    - `6FD3` EF_NIA — Linear Fixed
+    - `6FD4` EF_VGCSCA — Transparent
+    - `6FD5` EF_VBSCA — Transparent
+    - `6FD6` EF_GBABP — Transparent
+    - `6FD7` EF_MSK — Linear Fixed
+    - `6FD8` EF_MUK — Linear Fixed
+    - `6FD9` EF_EHPLMN — Transparent
+    - `6FDA` EF_GBANL — Linear Fixed
+    - `6FDB` EF_EHPLMNPI — Transparent
+    - `6FDC` EF_LRPLMNSI — Transparent
+    - `6FDD` EF_NAFKCA — Linear Fixed
+    - `6FDE` EF_SPNI — Transparent
+    - `6FDF` EF_PNNI — Linear Fixed
+    - `6FE2` EF_NCP_IP — Linear Fixed
+    - `6FE3` EF_EPSLOCI — Transparent
+    - `6FE4` EF_EPSNSC — Linear Fixed
+    - `6FE6` EF_UFC — Transparent
+    - `6FE7` EF_UICCIARI — Linear Fixed
+    - `6FE8` EF_NASCONFIG — Transparent
+    - `6FEC` EF_PWS — Transparent
+    - `6FED` EF_FDNURI — Linear Fixed
+    - `6FEE` EF_BDNURI — Linear Fixed
+    - `6FEF` EF_SDNURI — Linear Fixed
+    - `6FF0` EF_IAL — Linear Fixed
+    - `6FF1` EF_IPS — Cyclic
+    - `6FF2` EF_IPD — Linear Fixed
+    - `6FF3` EF_ePDGId — Transparent
+    - `6FF4` EF_ePDGSelection — Transparent
+    - `6FF5` EF_ePDGIdEm — Transparent
+    - `6FF6` EF_ePDGSelectionEm — Transparent
+    - `6FF7` EF_FromPreferred — Transparent
+    - `6FF8` EF_IMSConfigData — BER-TLV
+    - `6FF9` EF_3GPPPSDATAOFF — Transparent
+    - `6FFA` EF_3GPPPSDATAOFFservicelist — Linear Fixed
+    - `6FFC` EF_XCAPConfigData — BER-TLV
+    - `6FFD` EF_EARFCNList — Transparent
+    - `6FFE` EF_MuDMiDConfigData — BER-TLV
+  - **`DF_EAP` DF_EAP** (DF)
+    - `4F01` EF_EAPKEYS — Transparent
+    - `4F02` EF_EAPSTATUS — Transparent
+    - `4F03` EF_PUId — Transparent
+    - `4F04` EF_Ps — Transparent
+    - `4F20` EF_CurID — Transparent
+    - `4F21` EF_ReID — Transparent
+    - `4F22` EF_Realm — Transparent
 
 ## IoT Minimal
 
-Reduced MF + fixed ADF `7FF1` USIM subset + optional 5GS/SAIP  
+- **`3F00` MF** (MF)
+  - `2F00` EF_DIR — Linear Fixed
+  - `2F05` EF_PL — Transparent
+  - `2F06` EF_ARR — Linear Fixed
+  - `2F08` EF_UMPC — Transparent
+  - `2FE2` EF_ICCID — Transparent
+  - **`7FF1` ADF_USIM** (ADF)
+    - **`5FC0` DF_5GS** (DF)
+      - `4F01` EF_5GS3GPPLOCI — Transparent
+      - `4F02` EF_5GSN3GPPLOCI — Transparent
+      - `4F03` EF_5GS3GPPNSC — Linear Fixed
+      - `4F04` EF_5GSN3GPPNSC — Linear Fixed
+      - `4F05` EF_5GAUTHKEYS — Transparent
+      - `4F06` EF_UAC_AIC — Transparent
+      - `4F07` EF_SUCI_Calc_Info — Transparent
+      - `4F08` EF_OPL5G — Linear Fixed
+      - `4F09` EF_SUPINAI — Transparent
+      - `4F0A` EF_Routing_Indicator — Transparent
+      - `4F0B` EF_URSP — BER-TLV
+      - `4F0C` EF_TN3GPPSNN — Transparent
+    - **`5FD0` DF_SAIP** (DF)
+      - `4F01` EF_SUCI_Calc_Info_USIM — Transparent
+    - `6F06` EF_ARR — Linear Fixed
+    - `6F07` EF_IMSI — Transparent
+    - `6F08` EF_KEYS — Transparent
+    - `6F09` EF_KEYSPS — Transparent
+    - `6F31` EF_HPPLMN — Transparent
+    - `6F38` EF_UST — Transparent
+    - `6F3B` EF_FDN — Linear Fixed
+    - `6F3C` EF_SMS — Linear Fixed
+    - `6F42` EF_SMSP — Linear Fixed
+    - `6F43` EF_SMSS — Transparent
+    - `6F46` EF_SPN — Transparent
+    - `6F56` EF_EST — Transparent
+    - `6F5B` EF_START_HFN — Transparent
+    - `6F5C` EF_THRESHOLD — Transparent
+    - `6F61` EF_OPLMNwAcT — Transparent
+    - `6F62` EF_HPLMNwAcT — Transparent
+    - `6F73` EF_PSLOCI — Transparent
+    - `6F78` EF_ACC — Transparent
+    - `6F7B` EF_FPLMN — Transparent
+    - `6F7E` EF_LOCI — Transparent
+    - `6FAD` EF_AD — Transparent
+    - `6FB7` EF_ECC — Linear Fixed
+    - `6FC4` EF_NETPAR — Transparent
+    - `6FD9` EF_EHPLMN — Transparent
+    - `6FE3` EF_EPSLOCI — Transparent
+    - `6FE4` EF_EPSNSC — Linear Fixed
+
+## Counts by template
+
+| Profile family / Template | Files |
+|---------------------------|------:|
+| Full / CSIM_Mandatory | 35 |
+| Full / DF_5GS | 20 |
+| Full / DF_5G_ProSe | 9 |
+| Full / DF_CD | 3 |
+| Full / DF_EAP | 8 |
+| Full / DF_GSM_ACCESS | 5 |
+| Full / DF_PHONEBOOK_USIM | 18 |
+| Full / DF_SAIP | 2 |
+| Full / DF_SNPN | 3 |
+| Full / DF_TELECOM | 53 |
+| Full / ISIM_Mandatory | 7 |
+| Full / MF | 6 |
+| Full / OPT_CSIM | 67 |
+| Full / OPT_ISIM | 16 |
+| Full / OPT_USIM | 89 |
+| Full / SSIM | 5 |
+| Full / USIM_Mandatory | 24 |
+| IoT Minimal / IoT_Minimal_Mandatory | 22 |
+| IoT Minimal / IoT_Minimal_Optional | 26 |
 
 ## Full detail
 
-Open `eSIM_Profile_File_System_Catalog.xlsx` → sheet **File_Catalog**.
-Regenerate: `py -3 scripts/build_excel.py`  
+Open `eSIM_Profile_File_System_Catalog.xlsx` → sheet **File_Catalog**,
+or browse `viewer/index.html`.

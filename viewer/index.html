@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>eSIM Profile File System Catalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <p class="brand">eUICC Profile Catalog</p>
+      <h1>File system &amp; content</h1>
+      <p class="lede">Search PI V3.4.1 Annex A templates, access rules, and core EF layouts — without opening Excel.</p>
+      <div class="search-row">
+        <label class="sr-only" for="q">Search</label>
+        <input id="q" type="search" placeholder="Search FID, name, path, template, PE…" autocomplete="off" />
+      </div>
+      <div class="filters" id="filters">
+        <label>Family
+          <select id="family"><option value="">All</option></select>
+        </label>
+        <label>Type
+          <select id="ftype"><option value="">All</option></select>
+        </label>
+        <label>Template
+          <select id="template"><option value="">All</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="layoutOnly" /> Core layout only</label>
+      </div>
+      <p class="meta" id="meta">Loading catalog…</p>
+    </header>
+
+    <main class="layout">
+      <section class="list-pane" aria-label="File list">
+        <ul id="list"></ul>
+      </section>
+      <section class="detail-pane" aria-label="File detail" id="detail">
+        <p class="empty">Select a file to inspect attributes, access conditions, and layout fields.</p>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
