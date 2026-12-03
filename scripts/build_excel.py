@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import sys
+from collections import Counter
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -18,13 +20,42 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from access_rules import FULL_RULES, IOT_RULES, expand_rule  # noqa: E402
 from catalog_definitions import CATALOG  # noqa: E402
 from content_layout_core import LAYOUTS, COLUMNS as LAYOUT_COLS  # noqa: E402
+from hierarchy_docs import write_hierarchy  # noqa: E402
+from validate_catalog import validate_raw  # noqa: E402
 
 OUT_XLSX = ROOT / "eSIM_Profile_File_System_Catalog.xlsx"
 DATA = ROOT / "data"
-TS48_PATH = Path(
-    r"F:\git_projects\eSIM_DER_parsing\TS.48 v7.0 eSIM_GTP_Profile_Structure.xlsx"
-)
+DOCS = ROOT / "docs"
+VIEWER = ROOT / "viewer"
 ASN1_JSON = DATA / "asn1_pe_files.json"
+TS48_CSV = DATA / "ts48_files.csv"
+TS48_FILENAME = "TS.48 v7.0 eSIM_GTP_Profile_Structure.xlsx"
+
+
+def resolve_ts48_path() -> Path | None:
+    """Locate the TS.48 workbook via env, sibling repos, or legacy Windows path."""
+    candidates: list[Path] = []
+    env = os.environ.get("ESIM_TS48_XLSX") or os.environ.get("TS48_XLSX")
+    if env:
+        candidates.append(Path(env))
+    candidates.extend(
+        [
+            ROOT / "vendor" / TS48_FILENAME,
+            ROOT.parent / "eSIM_DER_parsing" / TS48_FILENAME,
+            Path.home() / "git_projects" / "eSIM_DER_parsing" / TS48_FILENAME,
+            Path(r"F:\git_projects\eSIM_DER_parsing") / TS48_FILENAME,
+        ]
+    )
+    for p in candidates:
+        try:
+            if p.is_file():
+                return p
+        except OSError:
+            continue
+    return None
+
+
+TS48_PATH = resolve_ts48_path()
 
 HEADER_FILL = PatternFill("solid", fgColor="1F4E79")
 HEADER_FONT = Font(color="FFFFFF", bold=True, name="Calibri", size=11)
@@ -370,11 +401,26 @@ def build_pe_asn1_map():
     return rows
 
 
+def _load_ts48_from_csv() -> list[dict]:
+    if not TS48_CSV.exists():
+        return []
+    with TS48_CSV.open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
 def import_ts48():
-    if not TS48_PATH.exists():
-        return [], []
+    """Import TS.48 example files. Prefer live workbook; fall back to committed CSV."""
+    if TS48_PATH is None:
+        rows = _load_ts48_from_csv()
+        if rows:
+            print(f"TS.48 workbook not found — using cached {TS48_CSV.name} ({len(rows)} rows)")
+        else:
+            print("TS.48 workbook not found and no cached CSV — skipping TS48 sheets")
+        return rows, []
+
     from openpyxl import load_workbook
 
+    print(f"Loading TS.48 from {TS48_PATH}")
     wb = load_workbook(TS48_PATH, data_only=True)
     files_ws = wb["Files Definition"]
     headers = [c.value for c in files_ws[3]]
@@ -408,16 +454,64 @@ def import_ts48():
     return rows, extra
 
 
+def build_summary_rows(catalog_rows: list[dict]) -> list[dict]:
+    by_family = Counter(r["Profile_Family"] for r in catalog_rows)
+    by_type = Counter(r["File_Type"] for r in catalog_rows)
+    by_tmpl = Counter(
+        (r["Profile_Family"], r["Template_Name"], r["PE_Type"]) for r in catalog_rows
+    )
+    layout_y = sum(1 for r in catalog_rows if r.get("Has_Core_Layout") == "Y")
+    rows = [
+        {"Metric": "Total files", "Value": len(catalog_rows), "Detail": ""},
+        {
+            "Metric": "With core byte layout",
+            "Value": layout_y,
+            "Detail": f"{layout_y}/{len(catalog_rows)}",
+        },
+    ]
+    for fam, n in sorted(by_family.items()):
+        rows.append({"Metric": f"Family: {fam}", "Value": n, "Detail": ""})
+    for ft, n in sorted(by_type.items(), key=lambda x: (-x[1], x[0])):
+        rows.append({"Metric": f"Type: {ft}", "Value": n, "Detail": ""})
+    for (fam, tmpl, pe), n in sorted(by_tmpl.items()):
+        rows.append(
+            {
+                "Metric": f"Template: {tmpl}",
+                "Value": n,
+                "Detail": f"{fam} / {pe}",
+            }
+        )
+    return rows
+
+
+def export_viewer_json(catalog_rows: list[dict], access_rows: list[dict], layout_rows: list[dict]) -> None:
+    VIEWER.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "generated_by": "scripts/build_excel.py",
+        "spec": "TCA Profile Package Interoperable Format V3.4.1",
+        "file_count": len(catalog_rows),
+        "files": catalog_rows,
+        "access_rules": access_rows,
+        "content_layouts": layout_rows,
+    }
+    (VIEWER / "catalog.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
 def write_csv(path: Path, headers, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=headers, extrasaction="ignore")
+        w = csv.DictWriter(
+            f, fieldnames=headers, extrasaction="ignore", lineterminator="\n"
+        )
         w.writeheader()
         for r in rows:
             w.writerow(r if isinstance(r, dict) else dict(zip(headers, r)))
 
 
-def build_overview_rows(n_files: int):
+def build_overview_rows(n_files: int, ts48_source: str):
     return [
         ["Item", "Value"],
         ["Workbook", "eSIM Profile File System & Content Catalog"],
@@ -425,6 +519,7 @@ def build_overview_rows(n_files: int):
         ["FS framework", "ETSI TS 102 221 / ETSI TS 102 222"],
         ["Application EFs", "3GPP TS 31.102 (USIM), 31.103 (ISIM), C.S0065 (CSIM) via PI templates"],
         ["Example profile", "GSMA TS.48 v7.0 eSIM GTP Profile Structure"],
+        ["TS.48 source", ts48_source],
         ["Catalog file rows", str(n_files)],
         ["Primary columns", "File | File_Type | Number_of_Records | Record_Length | File_Length | AC_Deactivate | AC_Activate | File_Mapping | Phonebook_File_Type"],
         ["Record_Length meaning", "LF/CY = record length (bytes); TR/BER-TLV = N/A (see File_Length)"],
@@ -433,20 +528,50 @@ def build_overview_rows(n_files: int):
         ["Created_By_Default Y", "Template creates file by default at install"],
         ["Content_Required Y", "No standard default pattern; profile must personalize (else FF...FF)"],
         ["High_Update_Activity", "Special File Information high-update bit per PI Annex A notes"],
-        ["Regenerate", "py -3 scripts/build_excel.py"],
+        ["HTML viewer", "viewer/index.html (searchable; uses viewer/catalog.json)"],
+        ["Hierarchy doc", "docs/FILE_SYSTEM_LIST.md (auto-generated)"],
+        ["Regenerate", "python3 scripts/build_excel.py"],
+        ["Validate", "python3 scripts/validate_catalog.py"],
+        ["TS.48 path override", "ESIM_TS48_XLSX=/path/to/TS.48....xlsx"],
         ["Scope", "Full PI Annex A templates + core EF byte layouts + TS.48 example"],
     ]
 
 
 def main():
+    issues = validate_raw()
+    if issues:
+        print(f"WARNING: {len(issues)} catalog validation issue(s):")
+        for msg in issues[:30]:
+            print(f"  - {msg}")
+        if len(issues) > 30:
+            print(f"  … {len(issues) - 30} more")
+
     DATA.mkdir(parents=True, exist_ok=True)
+    DOCS.mkdir(parents=True, exist_ok=True)
+
     catalog_rows = build_catalog_rows()
+    catalog_rows.sort(
+        key=lambda r: (
+            0 if r.get("Profile_Family") == "Full" else 1,
+            r.get("File_Mapping", ""),
+            r.get("FID", ""),
+            r.get("File_Name", ""),
+        )
+    )
     access_rows = build_access_rows()
     layout_rows = build_layout_rows()
     fcp_rows = build_fcp_rows()
     tmpl_rows = build_template_index(catalog_rows)
     pe_rows = build_pe_asn1_map()
     ts48_rows, ts48_extra = import_ts48()
+    summary_rows = build_summary_rows(catalog_rows)
+
+    if TS48_PATH is not None:
+        ts48_source = str(TS48_PATH)
+    elif ts48_rows:
+        ts48_source = f"cached CSV ({TS48_CSV})"
+    else:
+        ts48_source = "(not available)"
 
     # CSVs
     cat_headers = PRIMARY + EXTRA
@@ -457,14 +582,18 @@ def main():
         access_rows,
     )
     write_csv(DATA / "content_layout_core.csv", LAYOUT_COLS, layout_rows)
-    if ts48_rows:
+    # Only overwrite TS48 CSV when we loaded from the live workbook
+    if ts48_rows and TS48_PATH is not None:
         write_csv(DATA / "ts48_files.csv", list(ts48_rows[0].keys()), ts48_rows)
+
+    write_hierarchy(catalog_rows, DOCS / "FILE_SYSTEM_LIST.md")
+    export_viewer_json(catalog_rows, access_rows, layout_rows)
 
     wb = Workbook()
     # Overview
     ws = wb.active
     ws.title = "Overview"
-    for r in build_overview_rows(len(catalog_rows)):
+    for r in build_overview_rows(len(catalog_rows), ts48_source):
         ws.append(r)
     ws["A1"].font = Font(bold=True)
     ws["B1"].font = Font(bold=True)
@@ -487,6 +616,7 @@ def main():
     for a, b in legend:
         ws.append([a, b])
 
+    write_sheet(wb, "Summary", ["Metric", "Value", "Detail"], summary_rows)
     write_sheet(
         wb,
         "File_Catalog",
@@ -508,7 +638,6 @@ def main():
         write_sheet(wb, "PE_ASN1_Map", ["PE_Type", "ASN1_Field", "Optional"], pe_rows)
 
     if ts48_rows:
-        # limit columns for readability
         keys = list(ts48_rows[0].keys())
         write_sheet(wb, "TS48_Example_Files", keys, ts48_rows)
     if ts48_extra:
@@ -535,6 +664,8 @@ def main():
 
     wb.save(OUT_XLSX)
     print(f"Wrote {OUT_XLSX}")
+    print(f"Wrote {DOCS / 'FILE_SYSTEM_LIST.md'}")
+    print(f"Wrote {VIEWER / 'catalog.json'}")
     print(f"File_Catalog rows: {len(catalog_rows)}")
     print(f"Access rules: {len(access_rows)}")
     print(f"Content layout rows: {len(layout_rows)}")
