@@ -13,14 +13,20 @@ This repository is the home for a **COMPRION-workshop-style eUICC Profile Explor
 
 Sibling repos remain the place for heavy runtime features (PC/SC card I/O, Go DER engine). This workbench focuses on **browse / interpret / reference**, matching the Profile Explorer / File System View role in lab tooling decks.
 
-## Workshop-inspired modes
+## Workshop-inspired workbench (ribbon)
 
 Inspired by COMPRION ePM / ePC / eSIM Tracer presentations (not a clone of their products):
 
-1. **File System** — hierarchical MF/DF/ADF tree, attributes, ARR, core byte layouts  
-2. **TS.48** — GTP applications & critical files  
-3. **Spec Status** — SGP.xx / TCA / SAS version pins from WS2026 status slides  
-4. **Glossary** — RSP / UICC terms  
+| Ribbon view | PPT feature |
+|-------------|-------------|
+| **Profile Elements** | ePC Profile Element View |
+| **File System** | ePC File System View / ePM Profile Explorer |
+| **Applications** | ePC Application View (SDs / NAAs) |
+| **Validation** | ePC Profile Validation |
+| **Personalization** | ePC Variable Editor (`SwapNibbles`, `EncodeEfImsi`) |
+| **Compare** | ePC compare two file systems |
+| **APDU Trace** | eSIM Tracer Info View (offline sample log) |
+| **TS.48 / Spec Status** | GTP reference + WS2026 status slides | 
 
 ## Roadmap (from sibling tools)
 

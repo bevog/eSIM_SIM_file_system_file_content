@@ -537,6 +537,252 @@ def build_fs_tree(catalog_rows: list[dict], family: str = "Full") -> dict:
     return freeze(root)
 
 
+def build_pe_view(catalog_rows: list[dict]) -> list[dict]:
+    """Profile Element View: group catalog files by PE (ePC-style)."""
+    asn = {}
+    if ASN1_JSON.exists():
+        asn = json.loads(ASN1_JSON.read_text(encoding="utf-8"))
+
+    by_pe: dict[str, list[dict]] = {}
+    for r in catalog_rows:
+        pe = r.get("PE_Type") or "Unknown"
+        by_pe.setdefault(pe, []).append(r)
+
+    rows = []
+    for pe in sorted(by_pe):
+        files = by_pe[pe]
+        asn_fields = asn.get(pe, []) if pe in asn else []
+        # also try PE without PE- prefix variants already exact
+        templates = sorted({f.get("Template_Name", "") for f in files if f.get("Template_Name")})
+        families = sorted({f.get("Profile_Family", "") for f in files})
+        created = sum(1 for f in files if f.get("Created_By_Default") == "Y")
+        content_req = sum(1 for f in files if f.get("Content_Required") == "Y")
+        rows.append(
+            {
+                "pe": pe,
+                "file_count": len(files),
+                "templates": templates,
+                "families": families,
+                "created_by_default": created,
+                "content_required": content_req,
+                "asn1_fields": asn_fields,
+                "oid": next((f.get("Template_OID") for f in files if f.get("Template_OID")), ""),
+                "files": [
+                    {
+                        "FID": f.get("FID"),
+                        "File_Name": f.get("File_Name"),
+                        "File_Mapping": f.get("File_Mapping"),
+                        "File_Type": f.get("File_Type"),
+                        "ASN1_Field": f.get("ASN1_Field"),
+                        "Created_By_Default": f.get("Created_By_Default"),
+                        "Content_Required": f.get("Content_Required"),
+                        "Profile_Family": f.get("Profile_Family"),
+                    }
+                    for f in files
+                ],
+            }
+        )
+    return rows
+
+
+def build_application_view(catalog_rows: list[dict], ts48_ref: dict) -> list[dict]:
+    """Application View: NAA / ADF summary (ePC-style)."""
+    apps_ref = (ts48_ref or {}).get("applications") or {}
+    mapping = {
+        "USIM": {"pe_prefix": "PE-USIM", "adf": "ADF_USIM", "aid_key": "USIM"},
+        "ISIM": {"pe_prefix": "PE-ISIM", "adf": "ADF_ISIM", "aid_key": "ISIM"},
+        "CSIM": {"pe_prefix": "PE-CSIM", "adf": "ADF_CSIM", "aid_key": "CSIM"},
+        "SSIM": {"pe_prefix": "PE-SSIM", "adf": "ADF_SSIM", "aid_key": None},
+        "IoT USIM": {"pe_prefix": "PE-IoT", "adf": "7FF1", "aid_key": "USIM"},
+    }
+    out = []
+    for name, meta in mapping.items():
+        files = [
+            f
+            for f in catalog_rows
+            if f.get("PE_Type", "").startswith(meta["pe_prefix"])
+            or meta["adf"] in (f.get("File_Mapping") or "")
+            or f.get("File_Name") == meta["adf"]
+        ]
+        ref = apps_ref.get(meta["aid_key"] or "", {}) if meta["aid_key"] else {}
+        out.append(
+            {
+                "name": name,
+                "adf": meta["adf"],
+                "pe_family": meta["pe_prefix"],
+                "aid": ref.get("aid") or ref.get("aid_prefix") or "",
+                "file_id": ref.get("file_id") or "",
+                "description": ref.get("description") or name,
+                "file_count": len(files),
+                "mandatory": sum(1 for f in files if "OPT" not in (f.get("PE_Type") or "") and "Optional" not in (f.get("Template_Name") or "")),
+                "optional": sum(1 for f in files if "OPT" in (f.get("PE_Type") or "") or "Optional" in (f.get("Template_Name") or "")),
+                "sample_files": [
+                    f"{f.get('FID')} {f.get('File_Name')}" for f in files[:12]
+                ],
+            }
+        )
+    # ISD-R synthetic row for Application View completeness
+    out.insert(
+        0,
+        {
+            "name": "ISD-R",
+            "adf": "ISD-R",
+            "pe_family": "eUICC OS",
+            "aid": "A0000005591010FFFFFFFF8900000100",
+            "file_id": "",
+            "description": "Issuer Security Domain – Root (profile management)",
+            "file_count": 0,
+            "mandatory": 0,
+            "optional": 0,
+            "sample_files": [],
+        },
+    )
+    return out
+
+
+def sample_apdu_log() -> list[dict]:
+    """Demo APDU Info View entries (eSIM Tracer–style offline sample)."""
+    return [
+        {
+            "n": 1,
+            "time": "14:17:31.012",
+            "source": "Slot 0.0",
+            "status": "9000",
+            "ok": True,
+            "command": "SELECT MF",
+            "command_hex": "00A40004023F00",
+            "response_hex": "620A8202782183023F008A0105",
+            "decode": "SELECT (MF 3F00) → FCP",
+        },
+        {
+            "n": 2,
+            "time": "14:17:31.018",
+            "source": "Slot 0.0",
+            "status": "9000",
+            "ok": True,
+            "command": "SELECT EF_ICCID",
+            "command_hex": "00A40004022FE2",
+            "response_hex": "620882012183022FE2",
+            "decode": "SELECT (3F00/2FE2 EF_ICCID)",
+        },
+        {
+            "n": 3,
+            "time": "14:17:31.024",
+            "source": "Slot 0.0",
+            "status": "9000",
+            "ok": True,
+            "command": "READ BINARY",
+            "command_hex": "00B000000A",
+            "response_hex": "98440123456789012345",
+            "decode": "READ BINARY EF_ICCID (10 bytes, BCD nibble-swapped)",
+            "path": "3F00/2FE2",
+        },
+        {
+            "n": 4,
+            "time": "14:17:31.040",
+            "source": "Slot 0.0",
+            "status": "9000",
+            "ok": True,
+            "command": "SELECT AID USIM",
+            "command_hex": "00A404000C A0000000871002FF49FF0589",
+            "response_hex": "6F10840CA0000000871002FF49FF0589",
+            "decode": "SELECT ADF_USIM by AID",
+        },
+        {
+            "n": 5,
+            "time": "14:17:31.048",
+            "source": "Slot 0.0",
+            "status": "9000",
+            "ok": True,
+            "command": "SELECT EF_IMSI",
+            "command_hex": "00A40004026F07",
+            "response_hex": "620882012183026F07",
+            "decode": "SELECT (ADF_USIM/6F07 EF_IMSI)",
+            "path": "3F00/ADF_USIM/6F07",
+        },
+        {
+            "n": 6,
+            "time": "14:17:31.055",
+            "source": "Slot 0.0",
+            "status": "6982",
+            "ok": False,
+            "command": "READ BINARY",
+            "command_hex": "00B0000009",
+            "response_hex": "6982",
+            "decode": "Security status not satisfied (PIN1 required)",
+            "path": "3F00/ADF_USIM/6F07",
+        },
+        {
+            "n": 7,
+            "time": "14:17:31.080",
+            "source": "Slot 0.0",
+            "status": "9000",
+            "ok": True,
+            "command": "VERIFY PIN1",
+            "command_hex": "0020000108FFFFFFFFFFFFFFFF",
+            "response_hex": "9000",
+            "decode": "VERIFY CHV1 (PIN redacted in demo)",
+        },
+        {
+            "n": 8,
+            "time": "14:17:31.090",
+            "source": "Slot 0.0",
+            "status": "9000",
+            "ok": True,
+            "command": "READ BINARY",
+            "command_hex": "00B0000009",
+            "response_hex": "082943101032547698",
+            "decode": "READ BINARY EF_IMSI after VERIFY",
+            "path": "3F00/ADF_USIM/6F07",
+        },
+        {
+            "n": 9,
+            "time": "14:17:31.110",
+            "source": "Slot 0.0",
+            "status": "6A82",
+            "ok": False,
+            "command": "SELECT EF",
+            "command_hex": "00A40004026F99",
+            "response_hex": "6A82",
+            "decode": "File not found (demo error row)",
+        },
+        {
+            "n": 10,
+            "time": "14:17:31.130",
+            "source": "Slot 0.0",
+            "status": "9000",
+            "ok": True,
+            "command": "SELECT ISD-R",
+            "command_hex": "00A4040010A0000005591010FFFFFFFF8900000100",
+            "response_hex": "6F0A8410A0000005591010FFFFFFFF8900000100",
+            "decode": "SELECT AID_ISD_R (eUICC profile mgmt)",
+        },
+    ]
+
+
+def personalization_demo() -> dict:
+    """Variable Editor demo (ePC Profile Personalization)."""
+    return {
+        "variables": [
+            {"name": "ICCID", "default": "8944012345678901234", "note": "19–20 digits"},
+            {"name": "IMSI", "default": "001010123456789", "note": "MCC+MNC+MSIN"},
+            {"name": "SPN", "default": "DemoMNO", "note": "Service Provider Name"},
+        ],
+        "functions": [
+            {
+                "name": "SwapNibbles",
+                "example": "SwapNibbles(ICCID)",
+                "description": "BCD nibble-swap for EF_ICCID packing",
+            },
+            {
+                "name": "EncodeEfImsi",
+                "example": "EncodeEfImsi(IMSI)",
+                "description": "Length byte + parity nibble + BCD IMSI for EF_IMSI",
+            },
+        ],
+    }
+
+
 def export_viewer_json(catalog_rows: list[dict], access_rows: list[dict], layout_rows: list[dict]) -> None:
     VIEWER.mkdir(parents=True, exist_ok=True)
     ref_dir = DATA / "reference"
@@ -549,9 +795,18 @@ def export_viewer_json(catalog_rows: list[dict], access_rows: list[dict], layout
     if spec_path.exists():
         spec_status = json.loads(spec_path.read_text(encoding="utf-8"))
 
+    pe_view = build_pe_view(catalog_rows)
+    apps = build_application_view(catalog_rows, ts48_ref)
+    issues = [{"level": "error" if "missing" in m or "not in" in m else "warning", "message": m} for m in validate_raw()]
+
     payload = {
         "generated_by": "scripts/build_excel.py",
-        "product": "eUICC Profile Explorer",
+        "product": "eUICC Profile Workbench",
+        "inspired_by": [
+            "COMPRION eUICC Profile Creator (PE / File System / Application / Validation / Personalization views)",
+            "COMPRION eUICC Profile Manager (Profile Explorer)",
+            "COMPRION eSIM Tracer (APDU Info View)",
+        ],
         "spec": "TCA Profile Package Interoperable Format V3.4.1",
         "file_count": len(catalog_rows),
         "files": catalog_rows,
@@ -561,8 +816,14 @@ def export_viewer_json(catalog_rows: list[dict], access_rows: list[dict], layout
             "Full": build_fs_tree(catalog_rows, "Full"),
             "IoT Minimal": build_fs_tree(catalog_rows, "IoT Minimal"),
         },
+        "profile_elements": pe_view,
+        "applications": apps,
+        "validation": {"issue_count": len(issues), "issues": issues},
+        "apdu_sample": sample_apdu_log(),
+        "personalization": personalization_demo(),
         "ts48_reference": ts48_ref,
         "spec_status": spec_status,
+        "pe_asn1_map": build_pe_asn1_map(),
     }
     (VIEWER / "catalog.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2),

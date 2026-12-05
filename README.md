@@ -1,6 +1,6 @@
-# eUICC Profile Explorer
+# eUICC Profile Workbench
 
-COMPRION-workshop-style **profile file-system & content workbench** for eSIM / UICC lab work.
+COMPRION-workshop-style lab tool for eSIM / UICC profiles — mirroring **ePC / ePM / eSIM Tracer** view layout from the WS2026 Shenzhen decks.
 
 Built from the PI V3.4.1 Annex A catalog, combined with TS.48 reference data and WS2026 standardization status pins. See [`docs/COMBINED_PROJECTS.md`](docs/COMBINED_PROJECTS.md).
 
@@ -14,19 +14,25 @@ Built from the PI V3.4.1 Annex A catalog, combined with TS.48 reference data and
 | **GSMA TS.48 v7.0** | Concrete test-profile example / GTP reference |
 | **GSMA SGP.xx / TCA** | RSP & profile package status (workshop pin list) |
 
-## Profile Explorer (browser)
+## Workbench (browser)
 
 ```bash
 python3 -m http.server 8000 --directory viewer
 # open http://127.0.0.1:8000/
 ```
 
-| Mode | What you get |
-|------|----------------|
-| **File System** | Tree explorer (MF → DF/ADF → EF), attributes, ARR, core layouts |
-| **TS.48** | GTP applications, AIDs, critical files |
-| **Spec Status** | SGP.21/22/31/32, TCA PI, SAS pins |
-| **Glossary** | RSP / UICC terms |
+Ribbon modules aligned with the COMPRION deck feature lists:
+
+| View | PPT source | What you get |
+|------|------------|----------------|
+| **Profile Elements** | ePC PE View | PE list, ASN.1 fields, mapped files |
+| **File System** | ePC / ePM Explorer | MF→DF/ADF tree, ARR, interpretation, Details pane |
+| **Applications** | ePC Application View | ISD-R / USIM / ISIM / CSIM / SSIM / IoT |
+| **Validation** | ePC Validation | Catalog integrity errors / warnings |
+| **Personalization** | ePC Personalization | Variable Editor + `SwapNibbles` / `EncodeEfImsi` |
+| **Compare** | ePC FS compare | Full vs IoT Minimal marks |
+| **APDU Trace** | eSIM Tracer Info View | Sample log, status colors, decode + catalog link |
+| **TS.48 / Spec Status** | GTP + WS2026 status | Reference apps/files + SGP.xx pins |
 
 ## Excel / CSV catalog
 

@@ -3,133 +3,247 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>eUICC Profile Explorer</title>
+  <title>eUICC Profile Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand-block">
-        <div class="mark" aria-hidden="true"></div>
+  <div class="shell">
+    <header class="titlebar">
+      <div class="title-left">
+        <span class="app-icon" aria-hidden="true"></span>
         <div>
-          <div class="brand">eUICC Profile Explorer</div>
-          <div class="tagline">File system · content · TS.48 · RSP status</div>
+          <div class="app-name">eUICC Profile Workbench</div>
+          <div class="app-sub">Profile Creator · Explorer · Tracer views</div>
         </div>
       </div>
-      <nav class="modes" role="tablist" aria-label="Workbench modes">
-        <button type="button" class="mode active" data-mode="explorer">File System</button>
-        <button type="button" class="mode" data-mode="ts48">TS.48</button>
-        <button type="button" class="mode" data-mode="specs">Spec Status</button>
-        <button type="button" class="mode" data-mode="glossary">Glossary</button>
-      </nav>
-      <div class="top-meta" id="top-meta">Loading…</div>
+      <div class="title-right">
+        <span class="pill" id="status-pill">Loading…</span>
+      </div>
     </header>
 
-    <section class="mode-panel" data-mode-panel="explorer">
-      <aside class="rail">
-        <div class="rail-head">
-          <label class="field">Profile family
-            <select id="family">
-              <option value="Full">Full (PI Annex A)</option>
-              <option value="IoT Minimal">IoT Minimal</option>
-            </select>
-          </label>
-          <label class="field">Find file
-            <input id="q" type="search" placeholder="FID, name, path, PE…" autocomplete="off" />
-          </label>
-          <div class="filter-row">
-            <label>Type
-              <select id="ftype"><option value="">All</option></select>
-            </label>
-            <label>Template
-              <select id="template"><option value="">All</option></select>
-            </label>
-          </div>
-          <label class="check"><input type="checkbox" id="layoutOnly" /> Core layout only</label>
+    <div class="ribbon" role="toolbar">
+      <div class="rib-group">
+        <div class="rib-label">Package</div>
+        <div class="rib-btns">
+          <button type="button" class="rib" disabled title="Open DER/ASN — use eSIM_DER_parsing sibling">Open</button>
+          <button type="button" class="rib" id="btn-export-json">Export JSON</button>
         </div>
-        <div class="tree-wrap">
-          <div id="tree" class="tree" role="tree"></div>
-          <ul id="hit-list" class="hit-list" hidden></ul>
+      </div>
+      <div class="rib-group">
+        <div class="rib-label">ePC Views</div>
+        <div class="rib-btns">
+          <button type="button" class="rib active" data-view="pe">Profile Elements</button>
+          <button type="button" class="rib" data-view="fs">File System</button>
+          <button type="button" class="rib" data-view="apps">Applications</button>
+          <button type="button" class="rib" data-view="validate">Validation</button>
+          <button type="button" class="rib" data-view="personalize">Personalization</button>
         </div>
-      </aside>
+      </div>
+      <div class="rib-group">
+        <div class="rib-label">Lab</div>
+        <div class="rib-btns">
+          <button type="button" class="rib" data-view="compare">Compare</button>
+          <button type="button" class="rib" data-view="apdu">APDU Trace</button>
+          <button type="button" class="rib" data-view="ts48">TS.48</button>
+          <button type="button" class="rib" data-view="specs">Spec Status</button>
+        </div>
+      </div>
+    </div>
 
-      <main class="stage">
-        <div id="detail-empty" class="empty-stage">
-          <h2>Profile Explorer</h2>
-          <p>Select a file in the tree to inspect attributes, access conditions, and byte-level layouts — similar to a lab Profile Explorer / File System View.</p>
-        </div>
-        <div id="detail" class="detail" hidden>
-          <div class="detail-head">
-            <div>
-              <h2 id="d-title"></h2>
-              <p class="path mono" id="d-path"></p>
+    <div class="workspace">
+      <!-- Profile Element View -->
+      <section class="view" data-view-panel="pe">
+        <aside class="side">
+          <div class="side-head">Profile Elements <span class="hint">ASN.1 PE list</span></div>
+          <input type="search" id="pe-q" class="search" placeholder="Filter PE / field…" />
+          <ul id="pe-list" class="list"></ul>
+        </aside>
+        <main class="main">
+          <div id="pe-empty" class="placeholder">Select a Profile Element (PE-MF, PE-USIM, …) to inspect ASN.1 fields and mapped files.</div>
+          <div id="pe-detail" hidden>
+            <h2 id="pe-title"></h2>
+            <p class="meta" id="pe-meta"></p>
+            <div class="two-col">
+              <div>
+                <h3>ASN.1 fields</h3>
+                <div class="table-wrap"><table class="grid" id="pe-asn"><thead><tr><th>Field</th><th>Optional</th></tr></thead><tbody></tbody></table></div>
+              </div>
+              <div>
+                <h3>Mapped files</h3>
+                <div class="table-wrap"><table class="grid" id="pe-files"><thead><tr><th>FID</th><th>Name</th><th>Path</th><th>Type</th><th>Default</th><th>Content req</th></tr></thead><tbody></tbody></table></div>
+              </div>
             </div>
-            <div class="badges" id="d-badges"></div>
           </div>
-          <nav class="subtabs" role="tablist">
-            <button type="button" class="subtab active" data-sub="attrs">Attributes</button>
-            <button type="button" class="subtab" data-sub="access">Access</button>
-            <button type="button" class="subtab" data-sub="layout">Content layout</button>
-            <button type="button" class="subtab" data-sub="source">Source</button>
-          </nav>
-          <div class="subpanel" data-subpanel="attrs"><dl class="grid" id="d-attrs"></dl></div>
-          <div class="subpanel" data-subpanel="access" hidden><dl class="grid" id="d-access"></dl></div>
-          <div class="subpanel" data-subpanel="layout" hidden>
-            <div id="d-layout-empty" class="soft">No core layout rows for this file.</div>
-            <table class="data" id="d-layout" hidden>
-              <thead><tr><th>Field</th><th>Off</th><th>Len</th><th>Encoding</th><th>Domain</th><th>Notes</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div class="subpanel" data-subpanel="source" hidden><dl class="grid" id="d-source"></dl></div>
-        </div>
-      </main>
-    </section>
+        </main>
+      </section>
 
-    <section class="mode-panel" data-mode-panel="ts48" hidden>
-      <div class="wide">
-        <header class="panel-intro">
-          <h2>GSMA TS.48 Generic Test Profile</h2>
-          <p>Reference applications and files from the combined TS.48 inspector data, cross-linked to this PI Annex A catalog.</p>
-        </header>
-        <div class="split">
-          <div>
-            <h3>Applications</h3>
-            <div class="table-wrap"><table class="data" id="ts48-apps"><thead><tr><th>App</th><th>AID / prefix</th><th>FID</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+      <!-- File System View -->
+      <section class="view" data-view-panel="fs" hidden>
+        <aside class="side">
+          <div class="side-head">File System</div>
+          <label class="field">Family
+            <select id="fs-family"><option>Full</option><option>IoT Minimal</option></select>
+          </label>
+          <input type="search" id="fs-q" class="search" placeholder="Find EF by name, ID, path…" />
+          <div id="fs-tree" class="tree"></div>
+          <ul id="fs-hits" class="list" hidden></ul>
+        </aside>
+        <main class="main">
+          <div id="fs-empty" class="placeholder">Select a file to interpret attributes, access rules and content layout.</div>
+          <div id="fs-detail" hidden>
+            <div class="detail-top">
+              <div>
+                <h2 id="fs-title"></h2>
+                <p class="path mono" id="fs-path"></p>
+              </div>
+              <div class="badges" id="fs-badges"></div>
+            </div>
+            <div class="tabs">
+              <button type="button" class="tab active" data-fs-tab="attrs">Attributes</button>
+              <button type="button" class="tab" data-fs-tab="access">Access</button>
+              <button type="button" class="tab" data-fs-tab="layout">Interpretation</button>
+              <button type="button" class="tab" data-fs-tab="source">Source</button>
+            </div>
+            <div data-fs-panel="attrs"><dl class="kv" id="fs-attrs"></dl></div>
+            <div data-fs-panel="access" hidden><dl class="kv" id="fs-access"></dl></div>
+            <div data-fs-panel="layout" hidden>
+              <p id="fs-layout-empty" class="soft">No core layout for this file.</p>
+              <div class="table-wrap" id="fs-layout-wrap" hidden>
+                <table class="grid" id="fs-layout"><thead><tr><th>Field</th><th>Off</th><th>Len</th><th>Encoding</th><th>Domain</th><th>Notes</th></tr></thead><tbody></tbody></table>
+              </div>
+            </div>
+            <div data-fs-panel="source" hidden><dl class="kv" id="fs-source"></dl></div>
           </div>
-          <div>
-            <h3>Critical files</h3>
-            <label class="field">Filter <input id="ts48-q" type="search" placeholder="IMSI, SUCI, LOCI…" /></label>
-            <div class="table-wrap"><table class="data" id="ts48-files"><thead><tr><th>Name</th><th>FID</th><th>Parent</th><th>Structure</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+        </main>
+        <aside class="details-pane" id="fs-details-pane">
+          <div class="side-head">Details</div>
+          <pre id="fs-details-body" class="details-body">Select a file…</pre>
+        </aside>
+      </section>
+
+      <!-- Application View -->
+      <section class="view" data-view-panel="apps" hidden>
+        <aside class="side">
+          <div class="side-head">Applications / SDs</div>
+          <ul id="app-list" class="list"></ul>
+        </aside>
+        <main class="main">
+          <div id="app-detail">
+            <h2 id="app-title">Applications</h2>
+            <p class="soft">Security domains and NAAs defined for the profile templates (ePC Application View).</p>
+            <div class="table-wrap"><table class="grid" id="app-table"><thead><tr><th>Application</th><th>AID</th><th>FID</th><th>Files</th><th>Mand.</th><th>Opt.</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+            <h3 class="mt">Selected samples</h3>
+            <ul id="app-samples" class="bullets"></ul>
           </div>
-        </div>
-      </div>
-    </section>
+        </main>
+      </section>
 
-    <section class="mode-panel" data-mode-panel="specs" hidden>
-      <div class="wide">
-        <header class="panel-intro">
-          <h2>Standardization status</h2>
-          <p id="spec-source" class="soft"></p>
-        </header>
-        <div id="spec-groups" class="spec-groups"></div>
-        <h3 class="mt">Tooling map</h3>
-        <div id="tool-map" class="cards"></div>
-      </div>
-    </section>
+      <!-- Validation -->
+      <section class="view" data-view-panel="validate" hidden>
+        <main class="main solo">
+          <h2>Profile Validation</h2>
+          <p class="soft">Rule checks derived from catalog integrity (TCA PI / ARR / layout orphans). Expand toward full ePC rule sets.</p>
+          <div class="stats" id="val-stats"></div>
+          <div class="table-wrap"><table class="grid" id="val-table"><thead><tr><th>Level</th><th>Message</th></tr></thead><tbody></tbody></table></div>
+          <p id="val-ok" class="ok-banner" hidden>No validation issues — catalog consistent.</p>
+        </main>
+      </section>
 
-    <section class="mode-panel" data-mode-panel="glossary" hidden>
-      <div class="wide">
-        <header class="panel-intro">
-          <h2>Glossary</h2>
-          <p>RSP / UICC terms used across GSMA, TCA and lab tooling.</p>
-        </header>
-        <div class="table-wrap"><table class="data" id="glossary-table"><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody></tbody></table></div>
-      </div>
-    </section>
+      <!-- Personalization -->
+      <section class="view" data-view-panel="personalize" hidden>
+        <main class="main solo">
+          <h2>Profile Personalization</h2>
+          <p class="soft">Variable Editor demo — ePC-style functions <code>SwapNibbles(ICCID)</code>, <code>EncodeEfImsi(IMSI)</code>.</p>
+          <div class="two-col">
+            <div>
+              <h3>Variables</h3>
+              <div class="table-wrap"><table class="grid" id="var-table"><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody></tbody></table></div>
+              <p class="soft" id="var-notes"></p>
+            </div>
+            <div class="preview-col">
+              <h3>Encoded preview</h3>
+              <div id="var-preview" class="preview-box"></div>
+              <h3 class="mt">Functions</h3>
+              <ul id="fn-list" class="bullets"></ul>
+            </div>
+          </div>
+        </main>
+      </section>
+
+      <!-- Compare -->
+      <section class="view" data-view-panel="compare" hidden>
+        <main class="main solo">
+          <h2>File System Comparison</h2>
+          <p class="soft">Compare PI Annex A <b>Full</b> vs <b>IoT Minimal</b> families (ePC “compare two profile packages”).</p>
+          <div class="toolbar">
+            <label class="check"><input type="checkbox" id="cmp-only-diff" checked /> Differences only</label>
+            <input type="search" id="cmp-q" class="search inline" placeholder="Filter path / name…" />
+          </div>
+          <div class="table-wrap"><table class="grid" id="cmp-table"><thead><tr><th>Mark</th><th>Path / key</th><th>Full</th><th>IoT Minimal</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
+        </main>
+      </section>
+
+      <!-- APDU Trace -->
+      <section class="view" data-view-panel="apdu" hidden>
+        <main class="main apdu-main">
+          <div class="apdu-toolbar">
+            <span class="rib-label-inline">Tracing</span>
+            <button type="button" class="rib" disabled>Record</button>
+            <button type="button" class="rib" disabled>Stop</button>
+            <button type="button" class="rib" id="apdu-clear-filter">Clear filter</button>
+            <input type="search" id="apdu-q" class="search inline" placeholder="Filter command / path…" />
+            <label class="check"><input type="checkbox" id="apdu-errors" /> Errors only</label>
+          </div>
+          <div class="apdu-split">
+            <div class="table-wrap grow">
+              <table class="grid" id="apdu-table">
+                <thead><tr><th>#</th><th>Time</th><th>Source</th><th>Status</th><th>Command APDU</th><th>Response</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <aside class="details-pane">
+              <div class="side-head">Info View</div>
+              <pre id="apdu-info" class="details-body">Select a row…</pre>
+            </aside>
+          </div>
+        </main>
+      </section>
+
+      <!-- TS.48 -->
+      <section class="view" data-view-panel="ts48" hidden>
+        <main class="main solo">
+          <h2>TS.48 Generic Test Profile</h2>
+          <div class="two-col">
+            <div>
+              <h3>Applications</h3>
+              <div class="table-wrap"><table class="grid" id="ts48-apps"><thead><tr><th>App</th><th>AID</th><th>FID</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+            </div>
+            <div>
+              <h3>Critical files</h3>
+              <input type="search" id="ts48-q" class="search" placeholder="IMSI, SUCI…" />
+              <div class="table-wrap"><table class="grid" id="ts48-files"><thead><tr><th>Name</th><th>FID</th><th>Parent</th><th>Structure</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+        </main>
+      </section>
+
+      <!-- Specs -->
+      <section class="view" data-view-panel="specs" hidden>
+        <main class="main solo">
+          <h2>Standardization Status</h2>
+          <p class="soft" id="spec-source"></p>
+          <div id="spec-groups"></div>
+        </main>
+      </section>
+    </div>
+
+    <footer class="statusbar">
+      <span id="sb-left">Ready</span>
+      <span id="sb-right">PI V3.4.1</span>
+    </footer>
   </div>
   <script src="app.js"></script>
 </body>
