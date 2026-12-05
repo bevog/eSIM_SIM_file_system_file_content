@@ -1,1 +1,14 @@
-openpyxl>=3.1.0
+# Catalog / Excel builder
+openpyxl>=3.1.0,<4.0.0
+
+# TS.48 inspector (merged from ts48-esim-inspector)
+python-docx>=1.1.0,<2.0.0
+python-pptx>=0.6.23,<2.0.0
+pyserial>=3.5,<4.0
+click>=8.1.0,<9.0.0
+pandas>=2.0.0,<3.0.0
+jsonschema>=4.17.0,<5.0.0
+pytest>=7.4.0,<9.0.0
+
+# Optional live PC/SC card reads (needs libpcsclite-dev + python3-dev + swig):
+#   pyscard>=2.0.0,<3.0.0

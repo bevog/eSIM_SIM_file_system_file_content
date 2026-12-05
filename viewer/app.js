@@ -624,6 +624,15 @@
       b.addEventListener("click", () => setView(b.dataset.view));
     });
     $("btn-export-json").addEventListener("click", exportJson);
+    const openBtn = $("btn-open-hint");
+    if (openBtn) {
+      openBtn.addEventListener("click", () => {
+        setStatus(
+          "DER/SAIP open: ./der/build.sh then der/bin/esim_profile_converter -cli -i <file.der> … · Inspector: python3 scripts/run_inspector.py"
+        );
+        setView("pe");
+      });
+    }
     $("pe-q").addEventListener("input", renderPe);
     $("fs-family").addEventListener("change", () => {
       state.family = $("fs-family").value;

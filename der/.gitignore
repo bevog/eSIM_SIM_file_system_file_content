@@ -1,0 +1,33 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Go / build junk
+*.test
+*.out
+**/__pycache__/
+app/build/
+**/_selftest_*
+*.exe~
+*.spec
+
+# Nested junk from older trees
+third_party/sim_reader/sim_reader.exe
+third_party/sim_reader/_probe_mod/
+tools/sim_reader/_probe_mod/
+tools/sim_reader/sim_reader.exe
+tools/profile_converter_gui/build/
+tools/profile_converter_gui/_verify/
+tools/profile_converter_gui/_check*
+tools/out_*.txt
+tools/asn1Play/.venv/
+**/.venv/
+
+# Optional: uncomment to stop tracking large binaries
+# eSIM_Profile_Converter.exe
+# dist/
+# tools/eSIM_Profile_Converter.exe

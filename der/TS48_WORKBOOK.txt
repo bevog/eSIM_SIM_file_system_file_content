@@ -1,0 +1,1 @@
+TS.48 workbook: use ../vendor/TS.48 v7.0 eSIM_GTP_Profile_Structure.xlsx

@@ -7,6 +7,10 @@ venv/
 .DS_Store
 Thumbs.db
 ~$*
+.pytest_cache/
+*.egg-info/
+# Built DER converter binary (run der/build.sh)
+der/bin/
 # Local Excel lock / superseded workbooks (may still be open on disk)
 eSIM_Profile_File_System_Catalog_PI_3.4.1.xlsx
 eSIM_Profile_File_System_Catalog_PI_3.4.1_new.xlsx
