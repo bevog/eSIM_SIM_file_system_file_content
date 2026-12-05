@@ -3,45 +3,133 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>eSIM Profile File System Catalog</title>
+  <title>eUICC Profile Explorer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="page">
-    <header class="hero">
-      <p class="brand">eUICC Profile Catalog</p>
-      <h1>File system &amp; content</h1>
-      <p class="lede">Search PI V3.4.1 Annex A templates, access rules, and core EF layouts — without opening Excel.</p>
-      <div class="search-row">
-        <label class="sr-only" for="q">Search</label>
-        <input id="q" type="search" placeholder="Search FID, name, path, template, PE…" autocomplete="off" />
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <div class="brand">eUICC Profile Explorer</div>
+          <div class="tagline">File system · content · TS.48 · RSP status</div>
+        </div>
       </div>
-      <div class="filters" id="filters">
-        <label>Family
-          <select id="family"><option value="">All</option></select>
-        </label>
-        <label>Type
-          <select id="ftype"><option value="">All</option></select>
-        </label>
-        <label>Template
-          <select id="template"><option value="">All</option></select>
-        </label>
-        <label class="check"><input type="checkbox" id="layoutOnly" /> Core layout only</label>
-      </div>
-      <p class="meta" id="meta">Loading catalog…</p>
+      <nav class="modes" role="tablist" aria-label="Workbench modes">
+        <button type="button" class="mode active" data-mode="explorer">File System</button>
+        <button type="button" class="mode" data-mode="ts48">TS.48</button>
+        <button type="button" class="mode" data-mode="specs">Spec Status</button>
+        <button type="button" class="mode" data-mode="glossary">Glossary</button>
+      </nav>
+      <div class="top-meta" id="top-meta">Loading…</div>
     </header>
 
-    <main class="layout">
-      <section class="list-pane" aria-label="File list">
-        <ul id="list"></ul>
-      </section>
-      <section class="detail-pane" aria-label="File detail" id="detail">
-        <p class="empty">Select a file to inspect attributes, access conditions, and layout fields.</p>
-      </section>
-    </main>
+    <section class="mode-panel" data-mode-panel="explorer">
+      <aside class="rail">
+        <div class="rail-head">
+          <label class="field">Profile family
+            <select id="family">
+              <option value="Full">Full (PI Annex A)</option>
+              <option value="IoT Minimal">IoT Minimal</option>
+            </select>
+          </label>
+          <label class="field">Find file
+            <input id="q" type="search" placeholder="FID, name, path, PE…" autocomplete="off" />
+          </label>
+          <div class="filter-row">
+            <label>Type
+              <select id="ftype"><option value="">All</option></select>
+            </label>
+            <label>Template
+              <select id="template"><option value="">All</option></select>
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" id="layoutOnly" /> Core layout only</label>
+        </div>
+        <div class="tree-wrap">
+          <div id="tree" class="tree" role="tree"></div>
+          <ul id="hit-list" class="hit-list" hidden></ul>
+        </div>
+      </aside>
+
+      <main class="stage">
+        <div id="detail-empty" class="empty-stage">
+          <h2>Profile Explorer</h2>
+          <p>Select a file in the tree to inspect attributes, access conditions, and byte-level layouts — similar to a lab Profile Explorer / File System View.</p>
+        </div>
+        <div id="detail" class="detail" hidden>
+          <div class="detail-head">
+            <div>
+              <h2 id="d-title"></h2>
+              <p class="path mono" id="d-path"></p>
+            </div>
+            <div class="badges" id="d-badges"></div>
+          </div>
+          <nav class="subtabs" role="tablist">
+            <button type="button" class="subtab active" data-sub="attrs">Attributes</button>
+            <button type="button" class="subtab" data-sub="access">Access</button>
+            <button type="button" class="subtab" data-sub="layout">Content layout</button>
+            <button type="button" class="subtab" data-sub="source">Source</button>
+          </nav>
+          <div class="subpanel" data-subpanel="attrs"><dl class="grid" id="d-attrs"></dl></div>
+          <div class="subpanel" data-subpanel="access" hidden><dl class="grid" id="d-access"></dl></div>
+          <div class="subpanel" data-subpanel="layout" hidden>
+            <div id="d-layout-empty" class="soft">No core layout rows for this file.</div>
+            <table class="data" id="d-layout" hidden>
+              <thead><tr><th>Field</th><th>Off</th><th>Len</th><th>Encoding</th><th>Domain</th><th>Notes</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="subpanel" data-subpanel="source" hidden><dl class="grid" id="d-source"></dl></div>
+        </div>
+      </main>
+    </section>
+
+    <section class="mode-panel" data-mode-panel="ts48" hidden>
+      <div class="wide">
+        <header class="panel-intro">
+          <h2>GSMA TS.48 Generic Test Profile</h2>
+          <p>Reference applications and files from the combined TS.48 inspector data, cross-linked to this PI Annex A catalog.</p>
+        </header>
+        <div class="split">
+          <div>
+            <h3>Applications</h3>
+            <div class="table-wrap"><table class="data" id="ts48-apps"><thead><tr><th>App</th><th>AID / prefix</th><th>FID</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div>
+            <h3>Critical files</h3>
+            <label class="field">Filter <input id="ts48-q" type="search" placeholder="IMSI, SUCI, LOCI…" /></label>
+            <div class="table-wrap"><table class="data" id="ts48-files"><thead><tr><th>Name</th><th>FID</th><th>Parent</th><th>Structure</th><th>Description</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mode-panel" data-mode-panel="specs" hidden>
+      <div class="wide">
+        <header class="panel-intro">
+          <h2>Standardization status</h2>
+          <p id="spec-source" class="soft"></p>
+        </header>
+        <div id="spec-groups" class="spec-groups"></div>
+        <h3 class="mt">Tooling map</h3>
+        <div id="tool-map" class="cards"></div>
+      </div>
+    </section>
+
+    <section class="mode-panel" data-mode-panel="glossary" hidden>
+      <div class="wide">
+        <header class="panel-intro">
+          <h2>Glossary</h2>
+          <p>RSP / UICC terms used across GSMA, TCA and lab tooling.</p>
+        </header>
+        <div class="table-wrap"><table class="data" id="glossary-table"><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
   </div>
   <script src="app.js"></script>
 </body>

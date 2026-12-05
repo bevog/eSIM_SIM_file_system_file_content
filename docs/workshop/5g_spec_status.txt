@@ -1,0 +1,752 @@
+
+--- page 1 ---
+ETSI and 3GPP Standardization
+Status / Update
+
+--- page 2 ---
+The following slides are intended to provide a brief overview of ETSI TC SET
+and 3GPP CT WG6 specifications and specification changes that we believe 
+will significantly impact or extend the functionality of mobile devices and/or 
+secure elements and the related testing.
+As just a few changes and enhancements can be shown, neither the list of 
+maintained specifications nor the listing of changes to the listed 
+specifications is exhaustive. 
+NOTE
+©COMPRION GmbH 2026, all rights reserved2
+
+--- page 3 ---
+ETSI Standardisation
+▪ About ETSI/ETSI TC SET
+▪ Activities in TC SET
+▪ Requirement (ETSI SET REQ)
+▪ Technical (ETSI SET TEC) 
+▪ Test (ETSI SET TEST)
+
+
+--- page 4 ---
+▪ The European Telecommunications Standards Institute (ETSI) is a not-for-profit 
+body with more than 900+ member organisations, drawn from over 60 countries and 
+five continents
+▪ Members comprise a diversified pool of large and small private companies, research 
+entities, academia, government and public organisations
+▪ ETSI is one of only three bodies officially recognized by the EU as a European Standards 
+Organisation (ESO) dealing with telecommunications, broadcasting and other 
+electronic communications networks and services
+▪ ETSI provides members with an open, inclusive and collaborative environment to 
+support the timely development, ratification and testing of globally applicable 
+standards for ICT-enabled systems, applications and services
+About  
+©COMPRION GmbH 2026, all rights reserved4
+
+
+--- page 5 ---
+▪ With a broader approach and under the new name TC SET, this committee replaced the 
+TC SCP (Smart Card Platform) in 2022 after 22 years of successful work. 
+▪ SET is responsible for the development and maintenance of specifications for:
+- Secure Elements (SEs) in a multi-application capable environment
+- The integration into such an environment
+- The secure provisioning of services making use of SEs
+to be used:
+- In telecommunication systems
+- For general telecommunication purposes
+- For Machine-to-Machine (M2M)/Internet of Things (IoT) communications
+ - About TC SET (Secure Element Technologies)
+©COMPRION GmbH 2026, all rights reserved5
+
+
+--- page 6 ---
+ETSI TR 104 005 – Technical Report on impacts of the post-quantum cryptography on ETSI 
+TC SET specifications - V1.2.1 (2026-01)
+▪ Evaluation of ETSI TS SET specifications:
+- ETSI TS 102 224
+- ETSI TS 102 225
+- ETSI TS 102 226
+for cryptographic algorithms facing potential vulnerabilities and the necessity to  
+transition to Quantum-Safe technology, not considering performance impacts 
+ - Activities at TC SET
+©COMPRION GmbH 2026, all rights reserved6
+
+
+--- page 7 ---
+Early draft of ETSI TR 104 111 – Use cases, possible requirements and solutions for 
+managing UICCs in multiple ecosystems – Release 19
+▪ Collection of use cases enabling the provisioning of:
+- eSIM profiles for private networks and 
+- identity applications
+▪ Based on these use cases, it will identify the requirements not covered by existing 
+technical specifications. It will also collect potential technical solutions fulfilling these 
+requirements
+▪ Finally, it will evaluate feasibility and security of these potential technical solutions
+- Standardization at SET
+©COMPRION GmbH 2026, all rights reserved7
+
+
+--- page 8 ---
+ETSI TS 102 240 – UICC Application Programming Interface and Loader Requirements; 
+Service description - V18.1.0 (2024-10)
+▪ Support of Multiple Logical SEs and Interfaces by the UICC API framework
+▪ Requirements for Test Toolkit Events for terminal conformance testing
+- Normative Annex for Test Toolkit Events
+- Use cases
+- Requirements
+▪ Requirements for Connection Oriented Service API to support RAM over CoAP 
+(GlobalPlatform Amendment-M)
+- Standardization at SET REQ/SET
+©COMPRION GmbH 2026, all rights reserved8
+
+
+--- page 9 ---
+ETSI TS 102 412 – Smart Card Platform Requirements Stage 1 - V19.0.0 (2026-05)
+▪ Specifies the additional requirements to Smart Card Platforms for Release 7 onwards
+▪ The recent version includes:
+- Modification of the requirement on size reduction
+- Changes to Annex C - Features traceability matrix
+- Requirements for supporting CAT optimisation for battery saving
+- Standardization at SET REQ/SET
+©COMPRION GmbH 2026, all rights reserved9
+
+
+--- page 10 ---
+ETSI TS 101 220 – ETSI numbering system for telecommunication application providers - 
+V19.0.0 (2026-01)
+▪ Addition of tag '84' to Terminal capabilities template ('A9’) 
+▪ Addition of 3GPP SSIM Application
+▪ Alignment with tag assignment and tag naming in 3GPP 
+▪ 3GPP Alignment for 5G ProSe, chaining of PLI
+▪ Alignment with 3GPP DNN
+▪ Information on TARs used by the GSMA in the RSP ecosystem
+- Standardization at SET TEC
+©COMPRION GmbH 2026, all rights reserved10
+
+
+--- page 11 ---
+ETSI TS 102 221 – UICC-Terminal interface; Physical and logical characteristics - V18.4.0 
+(2026-05)
+▪ Support of LSEs/LSIs (to handle GSMA’s MEP capable devices), 32 LSIs in T=1
+▪ Implementation of test configuration state for device testing
+▪ Update of cryptographic algorithm requirements for APDU based secure channels
+▪ New tag '84' in TERMINAL CAPABILITY with reference to SGP.32 (GSMA)
+▪ Clarification on the PPS procedure and ‘pre-agreed’ LSI configurations
+▪ Clarification on receiving non-allowed commands when the card is suspended
+- Standardization at SET TEC
+©COMPRION GmbH 2026, all rights reserved11
+
+
+--- page 12 ---
+ETSI TS 102 223 – Card Application Toolkit (CAT) - V18.3.0 (2026-06)
+▪ Add PLI-NMR (NG-RAN, Satellite E-UTRAN/Satellite NG-RAN) in Terminal Profile
+▪ Terminal Profile Bit assignment and Command Details for PROVIDE LOCAL 
+INFORMATION for 3GPP related Slice(s) and for Multiple Logical Interfaces 
+▪ Alignment with 3GPP, Terminal Profile for 5G ProSe, chaining of PLI and Slices Status 
+Change
+▪ Correction to location status data object description 
+▪ Handling Permanent and Temporary BIP Failures
+▪ Correction in Command details for OPEN CHANNEL
+- Standardization at SET TEC
+©COMPRION GmbH 2026, all rights reserved12
+
+
+--- page 13 ---
+ETSI TS 102 225 – Secured packet structure for UICC based applications - V19.0.0 (2025-11)
+▪ Deprecation of 3DES
+▪ Addition of secured messages based on SCP82
+ETSI TS 102 226 – Remote APDU structure for UICC based applications- V19.0.0 (2025-11)
+▪ Deprecation of 3DES 
+▪ Update of minimum key sizes for RSA based mechanisms
+▪ Addition of RAM and RFM over SCP82 
+- Standardization at SET TEC
+©COMPRION GmbH 2026, all rights reserved13
+
+
+--- page 14 ---
+ETSI TS 102 241 – UICC Application Programming Interface (UICC API) for Java Card
+  - 
+V18.1.0 (2025-06)
+▪ ProactiveHandler when applet is triggered by EVENT_EXTERNAL_FILE_UPDATE
+▪ Implementation of the test toolkit events internal to the CAT runtime environment for 
+device testing
+▪ Terminal capability indications related to eUICC
+▪ Clarification related to EVENT_EXTERNAL_FILE_UPDATE when the event is triggered by 
+SET DATA
+- Standardization at SET TEC
+©COMPRION GmbH 2026, all rights reserved14
+
+
+--- page 15 ---
+ETSI TS 102 230-1 – Physical, electrical and logical test specification; 
+Part 1: Terminal features - V17.3.0 (2026-01)
+▪ Introduction of class D testing 
+▪ Addition of tests for Manage LSI (reset LSE), Manage LSI (retrieve SWP) and Manage 
+LSI (assign SWP) commands
+▪ Addition of Manage LSI (select LSI) command testing for T=0 and T=1
+▪ Clarification on PPS procedure handling, aligned with TS 102 221
+▪ Correction of Application independent feature test cases
+A new release is in preparation
+▪ Alignment with Rel-18 of TS 102 221
+- Standardization at SET TEST
+©COMPRION GmbH 2026, all rights reserved15
+
+
+--- page 16 ---
+ETSI TS 102 230-2 – Physical, electrical and logical test specification; 
+Part 2: UICC features - V17.5.0 (2026-08)
+▪ Various fixes and generalised tests to facilitate the usage of appropriate files on NAAs 
+other than the USIM
+▪ Clarification on the current measurement
+▪ Addition of tests for the Manage LSI (select LSI) command
+▪ Additional test steps to verify the LSI response in MANAGE LSI (configure LSIs) tests
+▪ Correction of conformance requirements
+- Standardization at SET TEST
+©COMPRION GmbH 2026, all rights reserved16
+
+
+--- page 17 ---
+ETSI TS 103 481 – Test specification for the Remote APDU structure for UICC based 
+applications; UICC features - V16.6.0 (2026-07)
+▪ Correction of INSTALL, SET/RETRIEVE DATA, DELETE and SET STATUS parameters 
+▪ Removal of PUT KEY test case for single DES
+▪ Fixes for access conditions and GET DATA tests
+▪ Correction of PUT KEY commands (use Format 1 instead of Format 2)
+▪ Improvement of ADF RFM tests
+- Standardization at SET TEST
+©COMPRION GmbH 2026, all rights reserved17
+
+
+--- page 18 ---
+3GPP Standardization
+▪ About 3GPP/3GPP WG CT6
+▪ Standardization at WG CT6
+▪ Technical:
+- TS 31.10x
+- TS 31.111
+▪ Testing:
+- ‘Classic‘: TS 31.121, TS 31.124
+- non-removable UICC/USIM
+- methods
+- TS 31.117, TS 31.127
+
+
+--- page 19 ---
+▪ The 3rd Generation Partnership Project (3GPP) unites seven telecommunications 
+standard development organisations (ARIB, ATIS, CCSA, ETSI, TSDSI, TTA, TTC)
+▪ These organisational partners provide their members with a stable environment to 
+produce Reports and Specifications that define 3GPP technologies
+▪ 3GPP specifications cover cellular telecommunications technologies, including radio 
+access, core network and service capabilities, which provide a complete system 
+description for mobile telecommunications
+▪ The 3GPP specifications also provide hooks for non-radio access to the core network, 
+and for interworking with non-3GPP networks
+- About
+©COMPRION GmbH 2026, all rights reserved19
+
+
+--- page 20 ---
+▪ 3GPP CT WG6 is responsible for the development and maintenance of 
+specifications/test specifications for 3GPP secure access applications and their 
+interface with the Mobile Terminal
+▪ Including:
+- SIM, USIM application and ISIM application
+- Evolution of USIM application to allow secure access to 5G networks over 3GPP and 
+Non-3GPP accesses
+- Providing user privacy by concealing the users’ identity in 5G networks
+- Support configuration capabilities for 5G services, e.g. steering of roaming, V2X, 
+wireless wireline convergence, multi device multi identity
+- Specification of UICC application/mobile device interface conformance tests
+- CT WG6 - About
+©COMPRION GmbH 2026, all rights reserved20
+
+
+--- page 21 ---
+3GPP TS 31.102 – Characteristics of the Universal Subscriber Identity Module (USIM) 
+application – V20.0.0 (2026-09)
+▪ Backward compatibility handling of USIMs without extended security parameter 
+storage in EF_5GAUTHKEYS
+▪ Introducing Operator-controlled-LSP-PLMN and PeriodicSearchTimerNonLSP
+▪ Support of MINT-EPS
+▪ Clarification on the default test URI selection by UE for eCall over IMS Emergency 
+Services
+▪ Adding parameters required to support slice-based N3IWF selection for 5G ProSe 
+Layer-3 Remote UE
+- Standardization at CT WG6
+©COMPRION GmbH 2026, all rights reserved21
+
+
+--- page 22 ---
+3GPP TS 31.103 – Characteristics of the IP Multimedia Services Identity Module (ISIM) 
+application – V19.1.0 (202-10)
+▪ Correction of FIDs in Annex A and B
+▪ Update EF of IMS Data Channel Indication
+▪ Update EF of IMS Data Channel configuration on the ISIM
+- Standardization at CT WG6
+©COMPRION GmbH 2026, all rights reserved22
+
+
+--- page 23 ---
+3GPP TS 31.105 – Characteristics of the Slice Subscriber Identity Module application – 
+V19.2.0 (2026-06)
+▪ Editorial Correction to SSIM file structure 
+▪ Reference to TS 31.101 for the contents of the EFs at the MF level
+▪ Removal of GET RESPONSE reference not used in AUTHENTICATE ODD INS of Rel-19
+▪ Clarification of criteria to set No Authentication Started (value 0x00) in EF_EAPSTATUS 
+for the authentication procedure
+- Standardization at CT WG6
+©COMPRION GmbH 2026, all rights reserved23
+
+
+--- page 24 ---
+3GPP TS 31.111 – Universal Subscriber Identity Module (USIM) Application Toolkit (USAT) - 
+V19.4.0 (2026-06)
+▪ Clarify TR handling when both mapping and not mapping S-NSSAI data objects are 
+unavailable
+▪ Update definition of Served S-NSSAI
+▪ Update E-UTRAN Tracking Area Identification (TAI) list identifier tag and NG-RAN TAI 
+list identifier tag
+▪ DNN association for served S-NSSAI in Terminal Response for PLI - list of slices 
+information and Envelope (Event Download slice status) command
+▪ Updates to the CSG ID list tag
+- Standardization at CT WG6
+©COMPRION GmbH 2026, all rights reserved24
+
+
+--- page 25 ---
+3GPP TS 31.121 – UICC-terminal interface; Universal Subscriber Identity Module (USIM) 
+application test specification - V19.0.0 (2026-10)
+▪ Correction to EF_5GS3GPPLOCI for NG-RAN and Satellite-NG-RAN test cases
+▪ Correction to default EF_5GS3GPPNSC and EF_5GSN3GPPNSC
+▪ Correction to 5G-AKA in TCs 15.2.5, 15.3.1, 15.4.1 and 15.4.2
+▪ Unify ngKSI in USIM test cases
+▪ Correction of EF_SOR-CMCI coding - update to SOR-CMCI related test cases
+▪ Correction to EAP-AKA TC 15.1.3
+▪ Files, options and functions update to Rel-19 
+- Standardization at CT WG6
+©COMPRION GmbH 2026, all rights reserved25
+
+
+--- page 26 ---
+3GPP TS 31.124 – Universal Subscriber Identity Module Application Toolkit (USAT) 
+conformance test specification - V19.0.0 (2026-10)
+▪ Addition of test cases/expected sequences for:
+- SoR via DL NAS TRANSPORT message, AES protected packet passed to USIM
+- PROVIDE LOCAL INFORMATION, OPEN CHANNEL and Network Rejection Event test 
+cases for IoT NTN
+- OPEN CHANNEL, immediate link establishment, NG-RAN (bearer type 0C, bearer 
+parameter IPV6)
+▪ Update of:
+- TC 27.22.4.15, Seq 1.24, 1.26, 1.26A, 1.26B for DNN TLV associated with serving slices
+- Table A.1
+- Standardization at CT WG6
+©COMPRION GmbH 2026, all rights reserved26
+
+
+--- page 27 ---
+▪ Due to the missing connection between a test tool and the ME-UICC interface some 
+‘traditional‘ verification methods will not work for systems with non-removable UICCs
+▪ To clearly differentiate between testing of ‘traditional’ and of nrUICC operated devices, 
+3GPP CT WG6 introduced specific test specifications 
+▪ 3GPP had to define confident test methods for devices operating an nrUICC:
+- To ensure proper handling of USIM update processes: contents verification
+- If the verification of transferred data seems to be sufficient: Implicit Testing
+- To verify correct handling of commands and contents: Seamless Testing or Test 
+Toolkit Event based testing
+- Standardization of nrUICC Tests at CT WG6
+©COMPRION GmbH 2026, all rights reserved27
+
+
+--- page 28 ---
+   - Test environment for Contents Verification
+©COMPRION GmbH 2026, all rights reserved28
+Test Tool
+Power 
+Supply
+Test Tool
+UICC-Terminal 
+Interface Tester
+Command 
+Interface
+I
+T
+F
+Network Simulator
+Simulated
+Core
+Test 
+Application
+I
+T
+F
+EUT
+Baseband
+Command 
+Interface
+I
+T
+F
+UICC 
+Interface
+configuration data
+nrUSIM
+UICC/USIM 
+Data
+Card OS / 
+Runtime Env.
+Test Toolkit 
+Applet.
+GenericEvents
+result data
+
+
+--- page 29 ---
+   - Test environment for Implicit Testing
+©COMPRION GmbH 2026, all rights reserved29
+Test Tool
+Power 
+Supply
+Test Tool
+UICC-Terminal 
+Interface Tester
+Command 
+Interface
+I
+T
+F
+Network Simulator
+Simulated
+Core
+Test 
+Application
+I
+T
+F
+EUT
+Baseband
+Command 
+Interface
+I
+T
+F
+UICC 
+Interface
+configuration data
+nrUSIM
+UICC/USIM 
+Data
+Card OS / 
+Runtime Env.
+Test Toolkit 
+Applet.
+GenericEvents
+result data
+
+
+--- page 30 ---
+   - Test environment for Seamless Testing
+©COMPRION GmbH 2026, all rights reserved30
+Test Tool
+Power 
+Supply
+Test Tool
+UICC-Terminal 
+Interface Tester
+Command 
+Interface
+I
+T
+F
+Network Simulator
+Simulated
+Core
+Test 
+Application
+I
+T
+F
+EUT
+Baseband
+Command 
+and Handler 
+Logger
+I
+T
+F
+UICC 
+Interface
+configuration data
+nrUSIM
+UICC/USIM 
+Data
+Card OS / 
+Runtime Env.
+Test Toolkit 
+Applet.
+GenericEvents
+Data Logging
+
+
+--- page 31 ---
+▪ Example for Seamless Testing 
+using AT commands (as defined 
+in 3GPP TS 27.007)
+▪ AT command (enable logging) 
+starts the APDU logging
+▪ AT command (disable logging) 
+stops the APDU logging 
+▪ The APDU data is made available 
+to TT directly or indirectly via the 
+AT interface
+   - SIM APDU logging via AT interface (see TS 31.127)
+©COMPRION GmbH 2026, all rights reserved31
+Test Tool EUT
+Network Simulator Test Application AT Interface Baseband nrUICC Interface
+configure and establish cell
+Power-up UE
+Power-up commandSTART APDU LOGGING
+AT command (enable logging)
+OK
+log_apdu_req(slot_num=1, is_logging_start_req=(TRUE)
+log_apdu_rsp(SUCCESS)
+UICC initialization
+UICC TRANSFER APDU
+UICC RESPONSE APDU
+STOP APDU LOGGING
+TX/RX Logging data Mandatory EFs read
+log_apdu_ind(slot_num=1,apdu_type=command,apdu, apdu_size)
+TX Logging data
+log_apdu_ind(slot_num=1,apdu_type=response,apdu, apdu_size)
+RX Logging data
+AT command (disable logging)
+Network Simulator Test Application AT Interface Baseband nrUICC Interface
+log_apdu_req(slot_num=1, is_logging_start_req=(FALSE)
+log_apdu_rsp(SUCCESS)
+OK
+
+
+--- page 32 ---
+   - Test environment for Test Toolkit Event Testing
+©COMPRION GmbH 2026, all rights reserved32
+Test Tool
+Power 
+Supply
+Test Tool
+UICC-Terminal 
+Interface Tester
+Command 
+Interface
+I
+T
+F
+Network Simulator
+Simulated
+Core
+Test 
+Application
+I
+T
+F
+EUT
+Baseband
+I
+T
+F
+UICC 
+Interface
+configuration data
+nrUSIM
+UICC/USIM 
+Data
+Card OS / 
+Runtime Env.
+Test Toolkit 
+Applet.
+GenericEvents
+Command 
+Interface
+Test Events
+SW Interface
+result data
+
+
+--- page 33 ---
+3GPP TS 31.117 – non-removable Universal Subscriber Identity Module Application Toolkit 
+(nrUSAT) application behavioural test specification – V19.3.0 (2026-10)
+▪ Equivalent to 3GPP TS 31.124 for test applicable to devices with nrUSIM
+▪ First publication in December 2024
+▪ Specific adjustments and adaptions for non-removable USIMs
+▪ Introduction of explicit test methods for the verification of conformance requirements 
+(Seamless and Test Toolkit Event based testing) 
+▪ For Rel-18: Change reference from ETSI TS 102 223 to 3GPP TS 31.111
+▪ For Rel-19: Apply TS.48 v7.0 recommendations to SoR TCs, add TC: OPEN CHANNEL, 
+immediate link establishment, NG-RAN (bearer type 0C, bearer parameter IPV6)
+- Standardisation at CT WG6
+©COMPRION GmbH 2026, all rights reserved33
+
+
+--- page 34 ---
+3GPP TS 31.127 – non-removable Universal Subscriber Identity Module (nrUSIM) 
+application behavioural test specification - V19.0.0 (2026-10)
+▪ Equivalent to 3GPP TS 31.121 for test applicable to devices with nrUSIM
+▪ Specific adjustments and adaptions for non-removable USIMs
+▪ Introduction of explicit test methods for the verification of conformance requirements 
+to increase confidence in the results achieved (contents verification, Seamless and 
+Test Toolkit Event based testing)
+▪ A Suitability Assessment (SA) column helps to identify the verification method(s) 
+applicable whenever an explicit verification method needs to be used
+▪ Recommendation for Test Toolkit applet requirements in Annex Z
+- Standardization at CT WG6
+©COMPRION GmbH 2026, all rights reserved34
+
+
+--- page 35 ---
+Q&A ETSI and 3GPP Standardization 
+Please feel free to raise any standardization related question
+
+--- page 36 ---
+3GPP Third Generation Partnership Project
+A2X Aircraft-to-Everything
+AC Access Control 
+ADF Application Dedicated File
+AES Advanced Encryption Standard
+APDU Application Protocol Data Unit
+API Application Programming Interface 
+ARIB Association of Radio Industries and Business 
+AT Attention
+ATIS Alliance for Telecommunications Industry Solutions 
+ATR Answer to Reset
+BIP Bearer Independent Protocol
+Glossary I 
+©COMPRION GmbH 2026, all rights reserved36
+
+
+--- page 37 ---
+Glossary II 
+©COMPRION GmbH 2026, all rights reserved37
+CAG Closed Access Group
+CAT Card Application Toolkit 
+CCSA China Communications Standards Association
+CMCI Connected Mode Control Information
+CoAP Constrained Application Protocol 
+CSG Closed Subscriber Group
+CT-WG6 Core Network and Terminal Work Group 6 
+DES Data Encryption standard 
+DF Dedicated File
+DL Downlink
+DNN Domain Network Name 
+eCall Emergency Call
+
+--- page 38 ---
+Glossary III 
+©COMPRION GmbH 2026, all rights reserved38
+eDRX Extended Discontinuous Reception
+EF Elementary File 
+EPS Evolved Packet System
+eSIM Embedded SIM
+ESO European Standards Organisation 
+ETSI European Telecommunications Standards Institute
+EU European Union 
+FID File IDentifier 
+GBA Generic Bootstrapping Architecture
+GBA_U GBA with UICC-based enhancements
+GSMA Global system for Mobile Communication (GSM) Association 
+ICT Information and Communication Technologies
+
+--- page 39 ---
+Glossary IV 
+©COMPRION GmbH 2026, all rights reserved39
+ID Identifier
+IMS Internet Protocol Multimedia Subsystem
+IMSI International Mobile Subscriber Identity
+IMSDCI IMS Data Channel Indication
+INS Instruction
+IoT Internet of Things
+ITF Interface 
+ISIM IP Multimedia Services Identity Module  
+LSE Logical Secure Element  
+LSI  Logical Secure Element Interface 
+LSP  Low Selection Priority
+M2M Machine-to-Machine 
+
+--- page 40 ---
+Glossary V 
+©COMPRION GmbH 2026, all rights reserved40
+ME Mobile Equipment
+MEP Multiple Enabled Profile 
+MF Master File
+MINT Minimization of Service Interruption
+MLI Multiple Logical Interfaces 
+N3IWF Non-3GPP Interworking Function
+NAA Network Access Application 
+NAD Network Access Device 
+NAI Network Access Identifier 
+NAS Non-Access Stratum 
+ND No Display
+NTN Non-Terrestrial Network
+
+--- page 41 ---
+nrUICC Non-Removable UICC
+nrUSAT Non-Removable USAT 
+nrUSIM Non-Removable USIM
+NG-RAN Next Generation Radio Access Network
+NSSAI Network Slice Selection Assistance Information
+NSWO Non-Seamless WLAN Offload  
+OS Operating System 
+PLI Provide Local Information
+PLMN Public Land Mobile Network
+PPS Protocol and Parameter Select
+ProSe Proximity Service
+RAM Remote Application Management
+Glossary VI 
+©COMPRION GmbH 2026, all rights reserved41
+
+
+--- page 42 ---
+Glossary VII 
+©COMPRION GmbH 2026, all rights reserved42
+RedCap Reduced Capability
+REQ (ETSI SET) Requirements Working Group  
+RFM Remote File Management
+RSA Rivest-Shamir-Adleman
+RSP Remote SIM Provisioning
+SA Suitability Assessment 
+SCP (ETSI TC) Smart Card Platform
+sNSSAI Single Network Slice Selection Assistance Information 
+SE Secure Element
+SENSE Signal Level Enhanced Network Selection 
+SET (ETSI TC) Secure Element Technologies 
+SGP  SIM Group Prefix, prefix identifier for GSMA SIM group documents
+
+--- page 43 ---
+Glossary VIII 
+©COMPRION GmbH 2026, all rights reserved43
+SIM Subscriber Identity Module
+SNPN Standalone Non-Public Networks
+SoR Steering of Roaming 
+SSIM Slide Subscriber Identity Module 
+SUCI Subscriber Concealed Identifier 
+SUPI Subscriber Permanent Identifier
+SWP Single Wire Protocol
+TAI Tracking Area Identification
+TAR Toolkit Application Reference
+TC (ETSI) Technical Committee 
+TEC (ETSI SET) Technical Working Group
+TEST (ETSI SET) Working Group TEST
+
+--- page 44 ---
+Glossary IX 
+©COMPRION GmbH 2026, all rights reserved44
+TLV Type-Length-Value
+TR Technical Report
+TSDSI Telecommunications Standards Development Society, India 
+TT Test Tool
+TTA Telecommunications Technology Association 
+TTC Telecommunications Technology Committee  
+UAC Unified Access Control
+UE User Equipment
+URSP UE Route Selection Policy 
+UICC Universal Integrated Circuit Board 
+USAT Universal Subscriber Identity Module Application Toolkit
+USIM Universal Subscriber Identity Module
+
+--- page 45 ---
+Glossary X 
+©COMPRION GmbH 2026, all rights reserved45
+WLAN  Wireless Local Area Network
+V2X Vehicle 2 Everything 

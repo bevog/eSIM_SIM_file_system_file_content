@@ -1,0 +1,83 @@
+{
+  "source": "COMPRION GmbH & SIODATA Workshop 2026 – Shenzhen (status slides; for lab reference)",
+  "updated": "2026-12",
+  "rsp": {
+    "title": "GSMA eSIM / RSP / Profile",
+    "m2m": [
+      {"id": "SGP.01", "version": "4.3", "date": "2022-11", "note": "M2M RSP architecture framework"},
+      {"id": "SGP.02", "version": "4.3", "date": "2023-01", "note": "M2M RSP technical specification"},
+      {"id": "SGP.05", "version": "4.1", "date": "2023-03", "note": "eUICC Protection Profile (M2M)"},
+      {"id": "SGP.11", "version": "4.2.2", "date": "2025-04", "note": "M2M RSP test specification"},
+      {"id": "SGP.16", "version": "1.5", "date": "2025-01", "note": "M2M compliance process"}
+    ],
+    "consumer": [
+      {"id": "SGP.21", "version": "2.7 / 3.1", "date": "2026-04 / 2023-12", "note": "Consumer RSP architecture (Phase 2 / Phase 3)"},
+      {"id": "SGP.22", "version": "2.7 / 3.1", "date": "2026-04 / 2023-12", "note": "Consumer eSIM technical specification"},
+      {"id": "SGP.23", "version": "1.16", "date": "2025-04", "note": "Consumer Phase 2 test specification"},
+      {"id": "SGP.23-1", "version": "3.1.3", "date": "2025-01", "note": "Phase 3 eUICC tests (MEP, RPM)"},
+      {"id": "SGP.23-2", "version": "3.1", "date": "2023-12", "note": "Phase 3 Device / LPA tests"},
+      {"id": "SGP.23-3", "version": "3.1", "date": "2023-12", "note": "Phase 3 SM-DP+ / SM-DS tests"},
+      {"id": "SGP.24", "version": "2.7 / 3.2.1", "date": "2026-07 / 2025-07", "note": "Consumer RSP compliance process"},
+      {"id": "SGP.26", "version": "3.0.2", "date": "2025-01", "note": "Test certificates (NIST P-256 / BrainpoolP256r1)"}
+    ],
+    "iot": [
+      {"id": "SGP.31", "version": "1.3", "date": "2026-05", "note": "eSIM IoT architecture & requirements (eIM / IPA)"},
+      {"id": "SGP.32", "version": "1.3", "date": "2026-05", "note": "eSIM IoT technical specification"},
+      {"id": "SGP.33-1", "version": "1.2", "date": "2025-01", "note": "IoT eUICC test plan"},
+      {"id": "SGP.33-2", "version": "1.2", "date": "2025-01", "note": "IPA test plan"},
+      {"id": "SGP.33-3", "version": "1.2", "date": "2025-01", "note": "eIM test plan"}
+    ],
+    "common": [
+      {"id": "SGP.14", "version": "2.3", "date": "2026-05", "note": "eUICC PKI certificate policy"},
+      {"id": "FS.04 / FS.05", "version": "9.3 / 10.1", "date": "2024-07 / 2023-04", "note": "SAS-UP standard / methodology"},
+      {"id": "FS.08 / FS.09", "version": "4.1 / 9.0", "date": "2024-07 / 2023-12", "note": "SAS-SM standard / methodology"},
+      {"id": "FS.18", "version": "11.1", "date": "2024-09", "note": "SAS consolidated security requirements"},
+      {"id": "TS.48", "version": "7.0 / 7.1", "date": "—", "note": "Generic eUICC Test Profile (GTP) for device testing"},
+      {"id": "TS.64 / TS.68", "version": "4.0 / 1.0", "date": "2026-03 / 2025-10", "note": "FWA device requirements / test book"}
+    ],
+    "tca": [
+      {"id": "PI Format", "version": "3.4.1", "date": "2025-05", "note": "eUICC Profile Package Interoperable Format"},
+      {"id": "PI Test Spec", "version": "3.4", "date": "2026-02", "note": "Profile package load/interpret tests (M2M / Consumer / IoT)"},
+      {"id": "GP Certification", "version": "—", "date": "—", "note": "TCA profile certification under GlobalPlatform Functional Certification"}
+    ]
+  },
+  "tooling_map": [
+    {
+      "name": "Profile Explorer",
+      "inspired_by": "COMPRION eUICC Profile Manager / Profile Creator – File System View",
+      "capabilities": ["Browse MF/DF/ADF tree", "Inspect AC / ARR", "Core EF byte layouts", "Search FID / name / PE"]
+    },
+    {
+      "name": "TS.48 Reference",
+      "inspired_by": "GSMA TS.48 GTP + COMPRION SIMfony / test profile workflows",
+      "capabilities": ["Variant-aware reference files", "AID / application expectations", "Compare against catalog"]
+    },
+    {
+      "name": "Spec Status",
+      "inspired_by": "Workshop 2026 Standardization Status slides",
+      "capabilities": ["SGP.xx / TCA / ETSI pin versions", "RSP M2M / Consumer / IoT overview"]
+    },
+    {
+      "name": "APDU / Trace (roadmap)",
+      "inspired_by": "COMPRION eSIM Tracer",
+      "capabilities": ["Decode SELECT/READ BINARY against catalog paths", "Offline re-analysis of captured APDU logs"]
+    }
+  ],
+  "glossary": [
+    {"term": "eUICC", "def": "Embedded Universal Integrated Circuit Card"},
+    {"term": "RSP", "def": "Remote SIM Provisioning"},
+    {"term": "LPA / LPAd / LPAe", "def": "Local Profile Assistant (on Device / on eUICC)"},
+    {"term": "IPA / IPAd / IPAe", "def": "IoT Profile Assistant (on Device / on eUICC)"},
+    {"term": "eIM", "def": "eSIM IoT Remote Manager"},
+    {"term": "SM-DP+", "def": "Subscription Manager – Data Preparation plus"},
+    {"term": "SM-DS", "def": "Subscription Manager – Discovery Service"},
+    {"term": "SM-SR", "def": "Subscription Manager – Secure Routing (M2M)"},
+    {"term": "ISD-R / ISD-P", "def": "Issuer Security Domain – Root / Profile"},
+    {"term": "MEP", "def": "Multiple Enabled Profiles"},
+    {"term": "RPM", "def": "Remote Profile Management"},
+    {"term": "SAIP / PE", "def": "TCA Profile Package / Profile Element"},
+    {"term": "ARR", "def": "Access Rule Reference (EF_ARR)"},
+    {"term": "FCP", "def": "File Control Parameters (ETSI TS 102 221)"},
+    {"term": "TS.48 GTP", "def": "Generic eUICC Test Profile for device testing"}
+  ]
+}

@@ -1,0 +1,530 @@
+
+--- page 1 ---
+eSIM / eUICC
+Test Approaches, Solutions & Tools
+
+--- page 2 ---
+▪ How to test the provisioning capabilities of an eUICC?
+▪ How to test all components of the eUICC remote provisioning architecture?
+▪ How to reduce the testing complexity?
+▪ How to access a soldered eUICC?
+...in the lab!
+Test Challenges within eUICC Environment
+©COMPRION GmbH 2026, all rights reserved2
+
+
+--- page 3 ---
+COMPRION Network Bridge
+©COMPRION GmbH 2025, all rights reserved3
+Smart End-to-End Connection between (e)UICCs and Back End Services
+
+--- page 4 ---
+▪ COMPRION Network Bridge provides the straight connection between backend servers 
+and unsoldered eUICCs, to: 
+- Test the remote SIM provisioning (RSP) and remote file/application management 
+(RFM/RAM) functionality
+- Prove the interoperability between backend servers and eUICC without a mobile 
+network: SGP.02 (M2M), SGP.22 (Consumer Devices), and SGP.32 (eSIM IoT)
+- Independent of mobile devices (Mobile Equipment Simulation) and without any 
+mobile network (SMSC Server Simulation or Packet Gateway Simulation)
+COMPRION Network Bridge – Purpose
+©COMPRION GmbH 2026, all rights reserved4
+
+
+--- page 5 ---
+▪ Interoperability Testing of SM-DPs/SM-SRs/eUICCs under M2M Devices in GSMA 
+SGP.02
+COMPRION Network Bridge – Use Cases
+©COMPRION GmbH 2026, all rights reserved5
+Packet Data/SMS
+TCP/IP
+APDU
+USB
+eUICC
+PC/SC
+Reader
+Backend
+SM-SR
+Operator
+SM-DP
+COMPRION
+Network Bridge
+Network Mobile Equipment
+Virtual Mobile 
+Network
+Mobile Equipment
+Simulation
+Packet Data/SMS
+TCP/IP
+
+
+--- page 6 ---
+▪ Interoperability Testing of SM-DP+/eUICC implementations under Consumer Device in 
+GSMA SGP.22 V2 and V3
+COMPRION Network Bridge – Use Cases
+©COMPRION GmbH 2026, all rights reserved6
+Packet Data/SMS
+TCP/IP
+APDU
+USB
+eUICC
+PC/SC
+Reader
+Backend
+TCP/IP
+JSON
+SM-DP+
+Operator
+SM-DS
+COMPRION
+Network Bridge
+Network Mobile Equipment
+Virtual Mobile 
+Network
+Mobile Equipment
+Simulation
+LPA
+Simulation
+
+
+--- page 7 ---
+▪ Interoperability Testing of eIM/SM-DP+/eUICC implementations under eSIM IoT 
+environment in GSMA SGP.32 
+COMPRION Network Bridge – Use Cases
+©COMPRION GmbH 2026, all rights reserved7
+Packet Data/SMS
+TCP/IP
+APDU
+USB
+eUICC
+PC/SC
+Reader
+Backend
+TCP/IP
+JSON
+eIM
+Operator
+SM-DS
+COMPRION
+Network Bridge
+Network Mobile Equipment
+Virtual Mobile 
+Network
+Mobile Equipment
+Simulation
+IPA
+Simulation
+SM-DP+
+TCP/IP
+JSON
+
+--- page 8 ---
+▪ Interoperability Testing of Remote File / Application Management
+- Testing of use cases based on ETSI TS 102 226
+▪ Testing Network Attachment and Network Authentication
+COMPRION Network Bridge – Use Cases
+©COMPRION GmbH 2026, all rights reserved8
+
+
+--- page 9 ---
+To process remote administration and provisioning scenarios in a lab environment with 
+COMPRION Network Bridge helps you to:
+Save costs:
+No network simulator device needed
+Be quick: 
+Test setup without real network
+Be independent from mobile devices:
+Test setup without any devices 
+COMPRION Network Bridge – Benefits
+©COMPRION GmbH 2026, all rights reserved9
+
+
+--- page 10 ---
+COMPRION eUICC Profile Manager
+The tool for efficient eUICC life cycle management
+©COMPRION GmbH 2025, all rights reserved10
+
+--- page 11 ---
+▪ COMPRION eUICC Profile Manager is a modular tool for efficient eUICC life cycle 
+management in non-SAS environment:
+- eUICC soldered in a device
+- (e)UICC not (yet) soldered
+- within the M2M realm
+- with consumer devices 
+- with eUICCs in IoT Devices
+▪ The COMPRION eUICC Profile Manager supports GSMA eUICC specifications for:
+- M2M and Consumer Devices
+- IoT Devices
+with Remote control via Rest API
+COMPRION eUICC Profile Manager (ePM) – Purpose
+©COMPRION GmbH 2026, all rights reserved11
+
+
+--- page 12 ---
+▪ The COMPRION eUICC Profile Manager provides following components
+COMPRION ePM – Capabilities
+©COMPRION GmbH 2026, all rights reserved12
+Profile Loader
+M2M   
+Capabilities:
+▪ load
+▪ enable
+▪ disable
+▪ delete 
+profiles of M2M 
+eUICCs
+ 
+Profile Explorer
+Capabilities:
+▪ read
+▪ edit 
+▪ modify/update 
+the current file system 
+and applications of an 
+(e)UICC
+Profile Loader
+Consumer Devices
+Capabilities:
+▪ load
+▪ enable
+▪ disable
+▪ delete 
+profiles of consumer 
+device eUICCs 
+Profile Loader
+IoT
+Capabilities:
+▪ load
+▪ enable
+▪ disable
+▪ delete 
+profiles of IoT 
+eUICCs 
+
+
+--- page 13 ---
+▪ With a Card Reader connection, following setup can be used for M2M and Consumer 
+Devices
+COMPRION ePM – Unsoldered eUICCs
+©COMPRION GmbH 2026, all rights reserved13
+
+
+--- page 14 ---
+▪ Connection via supported Network Simulator
+- R&S®CMW290/500
+- Anritsu MD8475A/MD8475B
+▪ Connection via External SMSC 
+COMPRION ePM – Soldered eUICC
+©COMPRION GmbH 2026, all rights reserved14
+M2M Devices ConsumerDevices
+
+
+--- page 15 ---
+▪ Unsoldered eUICCs
+- Using Card Reader Connection 
+- Not yet supported 
+▪ Soldered eUICCs
+- IP connection e.g. via WiFi
+COMPRION ePM – IoT 
+©COMPRION GmbH 2026, all rights reserved15
+
+
+--- page 16 ---
+Comprehensive eUICC profile and life cycle management with eUICC Profile Manager
+Save costs:
+No network simulator device needed
+Be independent from mobile devices:
+Test setup can work without a mobile device (LPAd/IPAd simulation by Network Bridge)
+Test setup without real network:
+Enables remote administration and provisioning in a lab environment
+Interact with soldered and unsoldered eUICCs:
+Allows to access and modify content of eUICCs, even if they are already soldered into a 
+device 
+COMPRION ePM – Benefits
+©COMPRION GmbH 2026, all rights reserved16
+
+
+--- page 17 ---
+COMPRION eUICC Profile Creator
+Simplify the Profile creation and validation
+©COMPRION GmbH 2025, all rights reserved17
+
+
+--- page 18 ---
+▪ eUICC Profile Creator is a tool to improve speed and quality of the profile development 
+process
+- Create
+- Edit
+- Modify/Update
+- Validate
+- Personalize
+Trusted Connectivity Alliance (TCA) profile packages
+COMPRION eUICC Profile Creator (ePC) – Purpose
+©COMPRION GmbH 2026, all rights reserved18
+
+
+--- page 19 ---
+Profile Element View
+▪ Create an empty profile package
+▪ Open existing profile packages in .DER, 
+.ASN, ASN.1, & .txt file format
+▪ Edit/modify profile elements in 
+interpreting editors, including code 
+completion 
+▪ Add new profile elements
+▪ Import/export a profile element from/to 
+library
+▪ Re-order the profile element list
+COMPRION ePC – Features
+©COMPRION GmbH 2026, all rights reserved19
+File System View
+▪ Complete file system for the selected 
+profile package
+▪ Interpretation of file data
+▪ Find EF by name, ID, description or 
+translation
+▪ Change file content of selected file
+▪ Synchronize changes to profile element
+▪ Comparison of complete file system 
+defined in two different profile packages
+
+
+--- page 20 ---
+Application View
+▪ List of security domains, applications, 
+RFM application defined in the selected 
+profile package
+▪ Shows data for the selected application
+▪ Application compare
+COMPRION ePC – Features
+©COMPRION GmbH 2026, all rights reserved20
+Profile Personalization
+▪ Support of variables in profile elements 
+(profile package templates)
+- Allowed within a hexadecimal string like EF 
+content or keys
+- Predefined functions e.g. SwapNibbles(ICCID) or 
+EncodeEfImsi(IMSI)
+- Defined by variable name and default value 
+(Variable Editor)
+▪ Creation of personalized profile packages 
+(batch personalization) 
+▪ Export of a profile package including 
+variables as hexadecimal DER coded files
+
+
+--- page 21 ---
+Profile Validation
+▪ Based on pre-defined validation rules:
+- Indication (error, warning) per profile element
+- Validation message with link to line number and rule 
+- Export of validation report (HTML/PDF)
+- Validation rule sets derived from TCA eUICC Profile 
+Package: Interoperable Format Technical 
+Specification and 3GPP, 3GPP2, ETSI, Global Platform 
+specifications
+▪ Supports TCA eUICC Profile Package Interoperable 
+Format Versions: 2.0, 2.1, 2.2, 2.3.1, 3.1, 3.2, 3.3.1, 3.4, 3.4.1
+COMPRION ePC – Features
+©COMPRION GmbH 2026, all rights reserved21
+
+
+--- page 22 ---
+Visualise all the changes in a profile immediately in order to:
+Save resources:
+Simplifies the ability of M(V)NOs and M2M Connectivity Providers to create / validate 
+profiles themselves
+Avoid errors in a profile:
+Profiles are validated on-the-go
+Comprehensive views:
+View file system and application structure based on the defined profile elements
+Upload a profile package template to an SM-DP+
+COMPRION ePC – Benefits
+©COMPRION GmbH 2026, all rights reserved22
+
+
+--- page 23 ---
+COMPRION Connectivity Test Center
+©COMPRION GmbH 2025, all rights reserved23
+Software for UICC and eUICC Testing
+
+
+--- page 24 ---
+▪ Connectivity Test Center is COMPRION’s test case management software for
+UICC, eUICC and RSP test benches
+▪ Comprehensive test plan management
+▪ Powerful test reporting
+▪ Logging and signal analysis features on different layers:
+Physical, Protocol, Application, OTA and RSP
+▪ Electrical signal analysis with integrated oscilloscope
+▪ API for implementation of customized test cases
+▪ Supported hardware: Spectro TP, Spectro 2 
+and PC/SC reader
+▪ GCF, PTCRB and GlobalPlatform qualified solution
+COMPRION Connectivity Test Center (CTC) – Purpose
+©COMPRION GmbH 2026, all rights reserved24
+
+
+--- page 25 ---
+▪ (e)UICC Test Benches require Connectivity Test Center and Spectro 2, Spectro TP or 
+PC/SC card reader hardware
+COMPRION CTC – Setup 
+©COMPRION GmbH 2026, all rights reserved25
+
+
+--- page 26 ---
+▪ Subscription-Manager Test Benches require Connectivity Test Center only
+COMPRION CTC – Setup 
+©COMPRION GmbH 2026, all rights reserved26
+
+
+--- page 27 ---
+▪ Device (LPAd) Test Bench requires Connectivity Test Center and Wi-Fi connection
+COMPRION CTC – Setup
+©COMPRION GmbH 2026, all rights reserved27
+
+
+--- page 28 ---
+▪ GSMA SGP.11 eUICC Test Bench
+▪ GSMA SGP.11 v3.2 Off-card Interfaces Test Bench
+▪ GSMA SGP.23 RSP eUICC Test Bench
+▪ GSMA SGP.23 RSP Device Test Bench
+▪ GSMA SGP.23 RSP SM-DP+ Test Bench
+▪ GSMA SGP.23-1 v3 eUICC Test Bench
+▪ GSMA SGP.23-2 RSP Device Test Bench 
+▪ GSMA SGP.33-1 v1 eUICC Test Bench
+COMPRION CTC – eUICC Test Benches
+©COMPRION GmbH 2026, all rights reserved28
+V2: WI-274/276
+V3: WI-349/351
+V2: RFT 145
+V3: RFT 349
+
+
+--- page 29 ---
+▪ eUICC M2M Profile Package Test Bench
+▪ eUICC Consumer + IoT Profile Package Test Bench – Consumer V2 option
+▪ eUICC Consumer + IoT Profile Package Test Bench – Consumer V3 option
+▪ eUICC Consumer + IoT Profile Package Test Bench – IoT option
+COMPRION CTC – eUICC Test Benches
+©COMPRION GmbH 2026, all rights reserved29
+*: former SIMalliance
+*
+
+--- page 30 ---
+▪ 3GPP TS 31.122 USIM Test Bench
+▪ 3GPP TS 31.213 USIM Java API Test Bench
+▪ 3GPP TS 51.013 SIM Java API Test Bench
+▪ 3GPP TS 51.017 SIM Test Bench
+▪ 3GPP ISIM Test Bench
+COMPRION CTC – UICC Test Benches
+©COMPRION GmbH 2026, all rights reserved30
+
+
+--- page 31 ---
+▪ ETSI TS 102 230-2 UICC Test Bench
+▪ ETSI TS 102 268 UICC Java API Test Bench 
+▪ ETSI TS 102 694-2 SWP Test Bench
+▪ ETSI TS 102 695-2 HCI Test Bench
+▪ ETSI TS 103 115 HCI API Test Bench
+COMPRION CTC – UICC Test Benches
+©COMPRION GmbH 2026, all rights reserved31
+
+
+--- page 32 ---
+▪ VZW Card Test Bench
+COMPRION CTC – UICC Test Benches
+©COMPRION GmbH 2026, all rights reserved32
+
+
+--- page 33 ---
+The CTC offers:
+Convenient user interface
+Comprehensive access to all functionalities of Spectro 2 and Spectro TP
+Easy test case management
+Creation of customized test cases with the Test Case API
+COMPRION CTC – Benefits
+©COMPRION GmbH 2026, all rights reserved33
+
+
+--- page 34 ---
+Q&A eSIM / eUICC – Testing Solutions
+Please feel free to raise any testing solution related question
+
+--- page 35 ---
+Glossary I 
+©COMPRION GmbH 2026, all rights reserved35
+.ASN Abstract Syntax Notation 
+.DER Distinguished Encoding Rules
+.txt Text Document File 
+3GPP Third Generation Partnership Project
+3GPP2 Third Generation Partnership Project 2
+APDU Application Protocol Data Unit 
+API Application Programming Interface 
+CDMA Code Division Multiple Access
+CSIM CDMA Subscriber Identity Module
+EF Elementary File
+ETSI European Telecommunications Standards Institute 
+eIM eSIM IoT Remote Manager 
+
+--- page 36 ---
+Glossary II 
+©COMPRION GmbH 2026, all rights reserved36
+eSIM embedded Subscriber Identity Module 
+ePM eUICC Profile Manager
+eUICC Embedded Universal Integrated Circuit Card 
+GCF Global Certification Forum
+GSMA Global system for Mobile Communication (GSM) Association 
+HTML HyperText Markup Language 
+ICCID Integrated Circuit Card Identification Number 
+IMSI International Mobile Subscriber Identity 
+IoT Internet of Things
+IP Internet Protocol
+IPA IoT Profile Assistant 
+ISIM IP Multimedia Services Identity Module 
+
+--- page 37 ---
+Glossary III 
+©COMPRION GmbH 2026, all rights reserved37
+ISO International Organization for Standardization 
+JSON JavaScript Object Notation 
+LPA Local Profile Assistant 
+M2M Machine to Machine 
+MNO Mobile Network Operator 
+MVNO Mobile Virtual Network Operator 
+OTA Over The Air 
+PC/SC Personal Computer/Smart Card 
+PDF Portable Document Format 
+PoC Proof of Concept 
+PTCRB PCS (Personal Communication Services) Type Certification Review Board
+RAM Remote Application Management 
+
+--- page 38 ---
+Glossary IV 
+©COMPRION GmbH 2026, all rights reserved38
+RFM Remote File Management
+RSP Remote SIM Provisioning
+SAS Security Accreditation Scheme 
+SGP  SIM Group Prefix, prefix identifier for GSMA SIM group documents
+SGP.nn Prefix identifier for official documents belonging to GSMA SIM Group
+SIM Subscriber Identity Module
+SM-DP Subscription Manager – Data Preparation
+SM-DP+ Subscription Manager – Data Preparation plus
+SM-DS Subscription Manager-Discovery Service
+SM-SR Subscription Manager-Secure Routing 
+SMS Short Message Service 
+SMSC Short Message Service Center
+
+--- page 39 ---
+SOAP Simple Object Access Protocol 
+SWP Single Wire Protocol
+TCA Trusted Connectivity Alliance
+TCP/IP Transmission Control Protocol / Internet Protocol 
+TS Technical Specification
+UDP User Datagram Protocol 
+UICC Universal Integrated Circuit Card
+USIM Universal Subscriber Identity Module 
+USB Universal Serial Bus 
+WiFi Wireless Fidelity 
+Glossary V
+©COMPRION GmbH 2026, all rights reserved39

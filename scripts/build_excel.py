@@ -41,6 +41,7 @@ def resolve_ts48_path() -> Path | None:
     candidates.extend(
         [
             ROOT / "vendor" / TS48_FILENAME,
+            Path("/tmp/sibling/eSIM_DER_parsing") / TS48_FILENAME,
             ROOT.parent / "eSIM_DER_parsing" / TS48_FILENAME,
             Path.home() / "git_projects" / "eSIM_DER_parsing" / TS48_FILENAME,
             Path(r"F:\git_projects\eSIM_DER_parsing") / TS48_FILENAME,
@@ -484,15 +485,84 @@ def build_summary_rows(catalog_rows: list[dict]) -> list[dict]:
     return rows
 
 
+def build_fs_tree(catalog_rows: list[dict], family: str = "Full") -> dict:
+    """Nested tree for Profile Explorer (COMPRION-style File System View)."""
+    root: dict = {"id": "root", "label": family, "children": {}}
+
+    def ensure(node: dict, key: str, row: dict | None = None) -> dict:
+        children = node.setdefault("children", {})
+        if key not in children:
+            children[key] = {
+                "id": key,
+                "label": key,
+                "row": None,
+                "children": {},
+            }
+        if row is not None:
+            children[key]["row"] = row
+            children[key]["label"] = f"{row.get('FID', key)} {row.get('File_Name', '')}".strip()
+            children[key]["category"] = row.get("File_Category", "")
+            children[key]["ftype"] = row.get("File_Type", "")
+        return children[key]
+
+    for r in catalog_rows:
+        if r.get("Profile_Family") != family:
+            continue
+        mapping = r.get("File_Mapping") or ""
+        if not mapping:
+            continue
+        parts = mapping.split("/")
+        node = root
+        for part in parts[:-1]:
+            node = ensure(node, part)
+        ensure(node, parts[-1], r)
+
+    def freeze(node: dict) -> dict:
+        kids = node.get("children") or {}
+
+        def kid_sort(item):
+            k, n = item
+            hexish = all(c in "0123456789abcdefABCDEF-" for c in k)
+            return (0 if hexish else 1, k)
+
+        return {
+            "id": node.get("id"),
+            "label": node.get("label"),
+            "category": node.get("category", ""),
+            "ftype": node.get("ftype", ""),
+            "row": node.get("row"),
+            "children": [freeze(kids[k]) for k, _ in sorted(kids.items(), key=kid_sort)],
+        }
+
+    return freeze(root)
+
+
 def export_viewer_json(catalog_rows: list[dict], access_rows: list[dict], layout_rows: list[dict]) -> None:
     VIEWER.mkdir(parents=True, exist_ok=True)
+    ref_dir = DATA / "reference"
+    ts48_ref = {}
+    spec_status = {}
+    ts48_path = ref_dir / "ts48_v7_reference.json"
+    spec_path = ref_dir / "spec_status.json"
+    if ts48_path.exists():
+        ts48_ref = json.loads(ts48_path.read_text(encoding="utf-8"))
+    if spec_path.exists():
+        spec_status = json.loads(spec_path.read_text(encoding="utf-8"))
+
     payload = {
         "generated_by": "scripts/build_excel.py",
+        "product": "eUICC Profile Explorer",
         "spec": "TCA Profile Package Interoperable Format V3.4.1",
         "file_count": len(catalog_rows),
         "files": catalog_rows,
         "access_rules": access_rows,
         "content_layouts": layout_rows,
+        "trees": {
+            "Full": build_fs_tree(catalog_rows, "Full"),
+            "IoT Minimal": build_fs_tree(catalog_rows, "IoT Minimal"),
+        },
+        "ts48_reference": ts48_ref,
+        "spec_status": spec_status,
     }
     (VIEWER / "catalog.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2),
