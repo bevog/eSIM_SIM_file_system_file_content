@@ -1695,9 +1695,15 @@
             const res = await fetch("./samples/ts48_suci_summary.json", { cache: "no-store" });
             pkg = await res.json();
           }
-          acceptPackage(pkg, "TS48 sample (SCP check)");
+          // Load into state without switching away from SCP view
+          state.package = pkg;
+          state.selectedPkgPe = pkg.elements?.[0]?.name || null;
+          state.selectedPkgIndex = pkg.elements?.[0]?.index ?? null;
+          $("status-pill").textContent = "TS48 sample (SCP check)";
         }
         await runScpCheck(pkg);
+        setView("scp");
+        setScpTab("check");
       } catch (err) {
         setStatus(`Sample SCP check failed: ${err.message}`);
       }

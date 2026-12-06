@@ -48759,6 +48759,14 @@
         "init_update_notes": "Historical; not expected on GSMA consumer/IoT eUICC ISD"
       },
       {
+        "id": "SCP02-03-note",
+        "name": "SCP04–10",
+        "scp_id": "—",
+        "crypto": "n/a",
+        "status": "not defined",
+        "euicc_role": "GlobalPlatform does not define SCP04–SCP10; next family is SCP11 (ECKA)."
+      },
+      {
         "id": "SCP02",
         "name": "SCP02",
         "scp_id": "02",
