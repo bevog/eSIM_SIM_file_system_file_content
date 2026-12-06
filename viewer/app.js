@@ -22,6 +22,7 @@
     scpTab: "overview",
     selectedScpProto: null,
     scpCheck: null,
+    scanResult: null,
   };
 
   const ISD_R_FALLBACK = {
@@ -122,6 +123,7 @@
       apdu: renderApdu,
       isdr: renderIsdr,
       scp: renderScp,
+      scan: renderScan,
       arr: renderArr,
       coverage: renderCoverage,
       ts48: renderTs48,
@@ -1285,6 +1287,133 @@
     }
   }
 
+  /* ---------- Scan / Inventory ---------- */
+  function renderScan() {
+    const res = state.scanResult;
+    if (!res) {
+      $("scan-stats").innerHTML = `<div class="stat">Open a package then <b>Analyze Package</b>, or <b>Analyze Sample</b></div>`;
+      $("scan-guarantee").textContent = "";
+      $("scan-limits").innerHTML = "";
+      $("scan-pe-table").querySelector("tbody").innerHTML = "";
+      $("scan-ts48-table").querySelector("tbody").innerHTML = "";
+      $("scan-table").querySelector("tbody").innerHTML = "";
+      return;
+    }
+    const st = res.stats || {};
+    $("scan-stats").innerHTML = [
+      `<div class="stat">Package FIDs <b>${st.package_fids || 0}</b></div>`,
+      `<div class="stat">Catalog FIDs <b>${st.catalog_fids || 0}</b></div>`,
+      `<div class="stat">In both <b>${st.in_both || 0}</b></div>`,
+      `<div class="stat">Only package <b>${st.only_package || 0}</b></div>`,
+      `<div class="stat">Missing defaults <b>${st.missing_created_by_default || 0}</b></div>`,
+      `<div class="stat">TS.48 in pkg <b>${st.ts48_in_package || 0}/${st.ts48_critical || 0}</b></div>`,
+    ].join("");
+    const g = res.guarantee || {};
+    $("scan-guarantee").textContent = `${g.note || ""} Live full scan: ${g.live_full_scan || ""}`;
+    $("scan-limits").innerHTML = (res.inventory?.limits || [])
+      .map((l) => `<li>${esc(l)}</li>`)
+      .join("");
+    $("scan-pe-table").querySelector("tbody").innerHTML = Object.entries(res.inventory?.by_pe || {})
+      .map(
+        ([pe, fids]) => `<tr>
+          <td class="mono">${esc(pe)}</td>
+          <td class="mono" style="font-size:0.7rem">${esc((fids || []).join(" "))}</td>
+          <td>${(fids || []).length}</td></tr>`
+      )
+      .join("");
+    $("scan-ts48-table").querySelector("tbody").innerHTML = (res.ts48 || [])
+      .map(
+        (r) => `<tr>
+          <td class="${r.in_package ? "cov-ok" : "cov-miss"}">${r.in_package ? "IN" : "OUT"}</td>
+          <td>${esc(r.ts48_name)}</td>
+          <td class="mono">${esc(r.fid)}</td></tr>`
+      )
+      .join("");
+    paintScanRows();
+  }
+
+  function paintScanRows() {
+    const res = state.scanResult;
+    if (!res) return;
+    const q = ($("scan-q").value || "").toLowerCase();
+    const missDef = $("scan-missing-defaults").checked;
+    const pkgOnly = $("scan-pkg-only").checked;
+    const rows = (res.rows || []).filter((r) => {
+      if (missDef && !(r.created_by_default && !r.in_package)) return false;
+      if (pkgOnly && !(r.in_package && !r.in_catalog)) return false;
+      if (!q) return true;
+      return `${r.fid} ${(r.package_pes || []).join(" ")} ${(r.catalog_names || []).join(" ")}`
+        .toLowerCase()
+        .includes(q);
+    });
+    $("scan-table").querySelector("tbody").innerHTML = rows
+      .map(
+        (r) => `<tr>
+          <td class="mono">${esc(r.fid)}</td>
+          <td class="${r.in_package ? "cov-ok" : "cov-miss"}">${r.in_package ? "Y" : "N"}</td>
+          <td class="${r.in_catalog ? "cov-ok" : "cov-miss"}">${r.in_catalog ? "Y" : "N"}</td>
+          <td>${r.created_by_default ? "Y" : ""}</td>
+          <td class="mono" style="font-size:0.7rem">${esc((r.package_pes || []).join(", "))}</td>
+          <td>${esc((r.catalog_names || []).filter(Boolean).join(", "))}</td>
+          <td><button type="button" class="rib" data-apdu="${esc(r.select_apdu)}">Decode</button></td></tr>`
+      )
+      .join("");
+    $("scan-table").querySelectorAll("button[data-apdu]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("apdu-decode-input").value = btn.dataset.apdu;
+        setView("apdu");
+        decodeApduInteractive();
+      });
+    });
+  }
+
+  async function runScanCoverage(pkg, family) {
+    setStatus("Analyzing package inventory…");
+    try {
+      if (!state.apiOk) throw new Error("Workbench API required");
+      const res = await fetch("/api/scan/coverage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ package: pkg, family: family || "Full" }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || res.statusText);
+      state.scanResult = body;
+      setView("scan");
+      renderScan();
+      setStatus(`Inventory: ${body.stats?.package_fids || 0} package FIDs`);
+    } catch (err) {
+      setStatus(`Scan analysis failed: ${err.message}`);
+    }
+  }
+
+  function exportScanCsv() {
+    const res = state.scanResult;
+    if (!res?.rows?.length) {
+      setStatus("Nothing to export — run Analyze first");
+      return;
+    }
+    const cols = ["fid", "in_package", "in_catalog", "created_by_default", "package_pes", "catalog_names", "select_apdu"];
+    const lines = [cols.join(",")];
+    for (const r of res.rows) {
+      const row = {
+        ...r,
+        package_pes: (r.package_pes || []).join("|"),
+        catalog_names: (r.catalog_names || []).join("|"),
+      };
+      lines.push(
+        cols
+          .map((c) => {
+            const v = String(row[c] ?? "");
+            return /["',\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+          })
+          .join(",")
+      );
+    }
+    downloadBlob("package_fid_inventory.csv", new Blob([lines.join("\n")], { type: "text/csv" }));
+    setStatus(`Exported ${res.rows.length} FID rows`);
+  }
+
   /* ---------- ARR Browser ---------- */
   function renderArr() {
     const family = $("arr-family").value || "Full";
@@ -1711,6 +1840,38 @@
     $("scp-init-btn").addEventListener("click", () => decodeScpInitUpdate());
     $("scp-init-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") decodeScpInitUpdate();
+    });
+    $("scan-run").addEventListener("click", () => {
+      if (!state.package) {
+        setStatus("Open a package first (or Analyze Sample)");
+        return;
+      }
+      runScanCoverage(state.package, $("scan-family").value);
+    });
+    $("scan-sample").addEventListener("click", async () => {
+      try {
+        let pkg = state.package;
+        if (!pkg) {
+          const res = await fetch(state.apiOk ? "/api/sample-profile" : "./samples/ts48_suci_summary.json", {
+            cache: "no-store",
+          });
+          pkg = await res.json();
+          if (!res.ok) throw new Error(pkg.error || res.statusText);
+          state.package = pkg;
+          state.selectedPkgPe = pkg.elements?.[0]?.name || null;
+          $("status-pill").textContent = "TS48 sample (scan)";
+        }
+        await runScanCoverage(pkg, $("scan-family").value);
+      } catch (err) {
+        setStatus(`Scan sample failed: ${err.message}`);
+      }
+    });
+    $("scan-export").addEventListener("click", exportScanCsv);
+    $("scan-q").addEventListener("input", paintScanRows);
+    $("scan-missing-defaults").addEventListener("change", paintScanRows);
+    $("scan-pkg-only").addEventListener("change", paintScanRows);
+    $("scan-family").addEventListener("change", () => {
+      if (state.scanResult && state.package) runScanCoverage(state.package, $("scan-family").value);
     });
     $("cov-missing").addEventListener("change", () => renderCoverage());
     $("cov-q").addEventListener("input", () => renderCoverage());

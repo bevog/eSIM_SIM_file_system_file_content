@@ -53,6 +53,7 @@
           <button type="button" class="rib" data-view="apdu">APDU Trace</button>
           <button type="button" class="rib" data-view="isdr">ISD-R</button>
           <button type="button" class="rib" data-view="scp">SCP / JavaCard</button>
+          <button type="button" class="rib" data-view="scan">Scan / Inventory</button>
           <button type="button" class="rib" data-view="arr">ARR Browser</button>
           <button type="button" class="rib" data-view="coverage">TS.48 Coverage</button>
           <button type="button" class="rib" data-view="ts48">TS.48</button>
@@ -402,6 +403,41 @@
             <h3 class="mt">Files using this rule</h3>
             <div class="table-wrap"><table class="grid" id="arr-files"><thead><tr><th>FID</th><th>Name</th><th>Path</th><th>PE</th></tr></thead><tbody></tbody></table></div>
           </div>
+        </main>
+      </section>
+
+      <!-- Scan / Inventory -->
+      <section class="view" data-view-panel="scan" hidden>
+        <main class="main solo">
+          <h2>Scan / Inventory</h2>
+          <p class="soft">Extract FIDs from an opened profile package and compare to the PI catalog / TS.48 critical set. This does <b>not</b> guarantee every file on a live eUICC — use inspector <code>--depth full</code> for card probing.</p>
+          <div class="toolbar">
+            <label class="field">Family
+              <select id="scan-family"><option>Full</option><option>IoT Minimal</option></select>
+            </label>
+            <button type="button" class="rib" id="scan-run">Analyze Package</button>
+            <button type="button" class="rib" id="scan-sample">Analyze Sample</button>
+            <button type="button" class="rib" id="scan-export">Export CSV</button>
+            <input type="search" id="scan-q" class="search inline" placeholder="Filter FID / PE / name…" />
+            <label class="check"><input type="checkbox" id="scan-missing-defaults" /> Missing defaults only</label>
+            <label class="check"><input type="checkbox" id="scan-pkg-only" /> Package-only FIDs</label>
+          </div>
+          <div class="stats" id="scan-stats"></div>
+          <p class="soft" id="scan-guarantee"></p>
+          <div class="two-col">
+            <div>
+              <h3>By Profile Element</h3>
+              <div class="table-wrap"><table class="grid" id="scan-pe-table"><thead><tr><th>PE</th><th>FIDs</th><th>Count</th></tr></thead><tbody></tbody></table></div>
+            </div>
+            <div>
+              <h3>Limits</h3>
+              <ul id="scan-limits" class="bullets"></ul>
+              <h3 class="mt">TS.48 critical in package</h3>
+              <div class="table-wrap"><table class="grid" id="scan-ts48-table"><thead><tr><th>Status</th><th>Name</th><th>FID</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+          <h3 class="mt">FID inventory</h3>
+          <div class="table-wrap"><table class="grid" id="scan-table"><thead><tr><th>FID</th><th>Pkg</th><th>Cat</th><th>Default</th><th>PEs</th><th>Catalog</th><th>SELECT</th></tr></thead><tbody></tbody></table></div>
         </main>
       </section>
 

@@ -16,6 +16,8 @@ Serves ``viewer/`` and exposes:
   GET  /api/scp              (SCP / JavaCard reference)
   POST /api/scp/check        (audit package services + SecurityDomain keys)
   POST /api/scp/decode-init-update (parse INITIALIZE UPDATE response)
+  POST /api/scan/inventory   (extract FIDs/PEs from opened package)
+  POST /api/scan/coverage    (package FIDs ↔ catalog / TS.48)
 """
 
 from __future__ import annotations
@@ -525,6 +527,164 @@ def isdr_live_read(reader_name: str | None = None) -> dict:
     raise RuntimeError("card read completed but no eUICC/ISD-R information was returned")
 
 
+def extract_package_fids(package: dict | None) -> dict:
+    """Walk converter JSON for Descriptor FileID values (no secrets)."""
+    if not package:
+        return {"fids": [], "by_pe": {}, "pe_names": [], "limits": []}
+
+    hits: list[dict] = []
+
+    def walk(obj, pe: str | None) -> None:
+        if isinstance(obj, dict):
+            fid = obj.get("FileID") or obj.get("file_id") or obj.get("FileId")
+            if isinstance(fid, str) and re.fullmatch(r"[0-9A-Fa-f]{4}", fid):
+                hits.append({"fid": fid.upper(), "pe": pe or ""})
+            for key, value in obj.items():
+                if key in (
+                    "rawHex",
+                    "RawBytes",
+                    "asn1ValueNotation",
+                    "KeyData",
+                    "FillContents",
+                    "Raw",
+                    "ki",
+                    "opc",
+                    "pin1",
+                    "pin2",
+                    "puk1",
+                    "adm1",
+                ):
+                    continue
+                walk(value, pe)
+        elif isinstance(obj, list):
+            for item in obj:
+                walk(item, pe)
+
+    pe_names = []
+    for el in package.get("elements") or []:
+        name = el.get("name") or ""
+        pe_names.append(name)
+        walk(el.get("value"), name)
+
+    seen: set[tuple[str, str]] = set()
+    uniq: list[dict] = []
+    by_pe: dict[str, list[str]] = {}
+    for hit in hits:
+        key = (hit["fid"], hit["pe"])
+        if key in seen:
+            continue
+        seen.add(key)
+        uniq.append(hit)
+        by_pe.setdefault(hit["pe"], []).append(hit["fid"])
+
+    fids = sorted({h["fid"] for h in uniq})
+    return {
+        "fid_count": len(fids),
+        "occurrence_count": len(uniq),
+        "fids": fids,
+        "occurrences": uniq,
+        "by_pe": {k: sorted(set(v)) for k, v in sorted(by_pe.items())},
+        "pe_names": pe_names,
+        "summary": package.get("summary") or {},
+        "limits": [
+            "Inventory reflects FIDs encoded in the profile package PEs — not a live card sweep.",
+            "Proprietary FIDs never written into the package will not appear.",
+            "For live cards use inspector: python3 scripts/run_inspector.py scan --depth full",
+            "depth=catalog tries known FIDs; depth=full probes standard FID ranges under each DF.",
+        ],
+    }
+
+
+def package_scan_coverage(package: dict | None, family: str = "Full") -> dict:
+    """Compare package FID inventory to PI catalog + TS.48 critical files."""
+    inv = extract_package_fids(package)
+    pkg_fids = set(inv["fids"])
+    catalog = load_catalog_index()
+    # Catalog FIDs for family (prefer Created_By_Default when available)
+    family_rows = []
+    for fid, rows in catalog["by_fid"].items():
+        for row in rows:
+            if (row.get("Profile_Family") or "") != family:
+                continue
+            if not re.fullmatch(r"[0-9A-Fa-f]{4}", str(fid)):
+                continue
+            family_rows.append(row)
+    catalog_fids = set()
+    default_fids = set()
+    for row in family_rows:
+        fid = str(row.get("FID") or "").split("-")[0].upper()
+        if re.fullmatch(r"[0-9A-Fa-f]{4}", fid):
+            catalog_fids.add(fid)
+            if (row.get("Created_By_Default") or "").upper() == "Y":
+                default_fids.add(fid)
+
+    in_both = sorted(pkg_fids & catalog_fids)
+    only_pkg = sorted(pkg_fids - catalog_fids)
+    only_catalog = sorted(catalog_fids - pkg_fids)
+    missing_defaults = sorted(default_fids - pkg_fids)
+
+    # TS.48 critical
+    ts48 = coverage_report()
+    ts48_rows = []
+    for row in ts48.get("rows") or []:
+        variants = [v.strip().upper() for v in str(row.get("fid") or "").split("/") if v.strip()]
+        present = any(v in pkg_fids for v in variants)
+        ts48_rows.append(
+            {
+                "ts48_name": row["ts48_name"],
+                "fid": row["fid"],
+                "in_package": present,
+                "in_catalog": row["in_catalog"],
+            }
+        )
+    ts48_hit = sum(1 for r in ts48_rows if r["in_package"])
+
+    rows = []
+    for fid in sorted(pkg_fids | catalog_fids):
+        cat_hits = [
+            r
+            for r in catalog["by_fid"].get(fid, [])
+            if (r.get("Profile_Family") or "") == family
+        ][:4]
+        rows.append(
+            {
+                "fid": fid,
+                "in_package": fid in pkg_fids,
+                "in_catalog": fid in catalog_fids,
+                "created_by_default": fid in default_fids,
+                "package_pes": [h["pe"] for h in inv["occurrences"] if h["fid"] == fid][:6],
+                "catalog_names": [r.get("File") or r.get("File_Name") for r in cat_hits],
+                "select_apdu": f"00A4000402{fid}",
+            }
+        )
+
+    return {
+        "family": family,
+        "inventory": inv,
+        "stats": {
+            "package_fids": len(pkg_fids),
+            "catalog_fids": len(catalog_fids),
+            "in_both": len(in_both),
+            "only_package": len(only_pkg),
+            "only_catalog": len(only_catalog),
+            "missing_created_by_default": len(missing_defaults),
+            "ts48_critical": len(ts48_rows),
+            "ts48_in_package": ts48_hit,
+        },
+        "only_package": only_pkg,
+        "only_catalog_sample": only_catalog[:80],
+        "missing_defaults": missing_defaults[:80],
+        "ts48": ts48_rows,
+        "rows": rows,
+        "guarantee": {
+            "complete": False,
+            "mode": "package-inventory",
+            "note": "This is package FID inventory vs catalog — not a guarantee of every file on a live eUICC.",
+            "live_full_scan": "python3 scripts/run_inspector.py scan --interface pcsc --depth full",
+        },
+    }
+
+
 def coverage_report() -> dict:
     ref = json.loads(TS48_REF.read_text(encoding="utf-8")) if TS48_REF.exists() else {}
     ref_files = ref.get("files") or {}
@@ -718,6 +878,23 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
                 body = json.loads(self._read_body().decode("utf-8") or "{}")
                 self._json(200, decode_initialize_update(body.get("hex") or body.get("response") or ""))
                 return
+            if path == "/api/scan/inventory":
+                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                pkg = body.get("package") or body
+                if not isinstance(pkg, dict) or ("elements" not in pkg and "summary" not in pkg):
+                    pkg = None
+                self._json(200, extract_package_fids(pkg))
+                return
+            if path == "/api/scan/coverage":
+                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                family = body.get("family") or "Full"
+                pkg = body.get("package")
+                if pkg is None and ("elements" in body or "summary" in body):
+                    pkg = body
+                if not isinstance(pkg, dict):
+                    pkg = None
+                self._json(200, package_scan_coverage(pkg, family=family))
+                return
             if path == "/api/convert":
                 ctype = self.headers.get("Content-Type", "")
                 raw = self._read_body()
@@ -771,7 +948,7 @@ def main() -> int:
     print(f"Profile Workbench + API: http://{args.host}:{args.port}/")
     print(
         "API: /api/health /api/sample-profile /api/convert /api/apdu/decode "
-        "/api/coverage /api/arr /api/isdr /api/scp /api/scp/check"
+        "/api/coverage /api/arr /api/isdr /api/scp /api/scan/inventory /api/scan/coverage"
     )
     try:
         httpd.serve_forever()

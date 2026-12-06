@@ -66,10 +66,12 @@ code, .mono { font-family: var(--mono); }
 .view[data-view-panel="personalize"],
 .view[data-view-panel="compare"],
 .view[data-view-panel="coverage"],
+.view[data-view-panel="scan"],
 .view[data-view-panel="ts48"],
 .view[data-view-panel="specs"] {
   grid-template-columns: 1fr;
 }
+.view[data-view-panel="scan"] .main.solo { max-width: 1200px; }
 .view[data-view-panel="package"],
 .view[data-view-panel="arr"],
 .view[data-view-panel="isdr"],
