@@ -52,6 +52,7 @@
           <button type="button" class="rib" data-view="compare">Compare</button>
           <button type="button" class="rib" data-view="apdu">APDU Trace</button>
           <button type="button" class="rib" data-view="isdr">ISD-R</button>
+          <button type="button" class="rib" data-view="scp">SCP / JavaCard</button>
           <button type="button" class="rib" data-view="arr">ARR Browser</button>
           <button type="button" class="rib" data-view="coverage">TS.48 Coverage</button>
           <button type="button" class="rib" data-view="ts48">TS.48</button>
@@ -314,6 +315,68 @@
           <div data-isdr-panel="package" hidden>
             <p class="soft" id="isdr-pkg-empty">Open a DER/JSON package to show PE-SecurityDomain / RFM from the converter.</p>
             <pre id="isdr-pkg-body" class="details-body tall" hidden></pre>
+          </div>
+        </main>
+      </section>
+
+      <!-- SCP / JavaCard -->
+      <section class="view" data-view-panel="scp" hidden>
+        <aside class="side">
+          <div class="side-head">Protocols</div>
+          <ul id="scp-proto-list" class="list"></ul>
+          <div class="side-head">PI services</div>
+          <ul id="scp-svc-list" class="list"></ul>
+          <div class="side-actions">
+            <button type="button" class="rib" id="scp-check-pkg">Check Package</button>
+            <button type="button" class="rib" id="scp-check-sample">Check Sample</button>
+          </div>
+        </aside>
+        <main class="main">
+          <div class="detail-top">
+            <div>
+              <h2 id="scp-title">SCP / JavaCard</h2>
+              <p class="meta" id="scp-meta"></p>
+            </div>
+            <div class="badges" id="scp-badges"></div>
+          </div>
+          <p class="soft" id="scp-safety"></p>
+          <div class="tabs">
+            <button type="button" class="tab active" data-scp-tab="overview">Overview</button>
+            <button type="button" class="tab" data-scp-tab="check">Package check</button>
+            <button type="button" class="tab" data-scp-tab="init">INIT UPDATE</button>
+            <button type="button" class="tab" data-scp-tab="gp">GP commands</button>
+          </div>
+          <div data-scp-panel="overview">
+            <h3 id="scp-detail-title">Select a protocol</h3>
+            <p class="soft" id="scp-detail-desc"></p>
+            <dl class="kv" id="scp-detail-kv"></dl>
+            <h3 class="mt">Common AIDs</h3>
+            <dl class="kv" id="scp-aids"></dl>
+          </div>
+          <div data-scp-panel="check" hidden>
+            <div class="stats" id="scp-check-stats"></div>
+            <h3>Mandatory services</h3>
+            <div class="table-wrap"><table class="grid" id="scp-svc-table"><thead><tr><th>Service</th><th>In package</th></tr></thead><tbody></tbody></table></div>
+            <h3 class="mt">Security Domain instances</h3>
+            <div class="table-wrap"><table class="grid" id="scp-sd-table"><thead><tr><th>Instance AID</th><th>Package</th><th>Class</th><th>Privileges</th><th>LCSI</th></tr></thead><tbody></tbody></table></div>
+            <h3 class="mt">Keysets (material redacted)</h3>
+            <div class="table-wrap"><table class="grid" id="scp-key-table"><thead><tr><th>KVN</th><th>Key ID</th><th>Usage</th><th>Type</th><th>MAC len</th></tr></thead><tbody></tbody></table></div>
+            <h3 class="mt">Findings</h3>
+            <ul id="scp-findings" class="bullets"></ul>
+          </div>
+          <div data-scp-panel="init" hidden>
+            <p class="soft">Paste an INITIALIZE UPDATE response to detect SCP02 vs SCP03 (structural decode only).</p>
+            <div class="decode-bar">
+              <label class="field grow">Response hex
+                <input type="text" id="scp-init-input" class="search" placeholder="KeyDiv… KVN SCP_ID i … CardChallenge CardCryptogram" />
+              </label>
+              <button type="button" class="rib" id="scp-init-btn">Decode</button>
+            </div>
+            <pre id="scp-init-out" class="details-body tall" hidden></pre>
+          </div>
+          <div data-scp-panel="gp" hidden>
+            <div class="table-wrap"><table class="grid" id="scp-gp-table"><thead><tr><th>INS</th><th>Name</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+            <p class="soft mt" id="scp-tooling"></p>
           </div>
         </main>
       </section>

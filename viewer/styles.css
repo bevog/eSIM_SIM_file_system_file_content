@@ -72,9 +72,13 @@ code, .mono { font-family: var(--mono); }
 }
 .view[data-view-panel="package"],
 .view[data-view-panel="arr"],
-.view[data-view-panel="isdr"] {
+.view[data-view-panel="isdr"],
+.view[data-view-panel="scp"] {
   grid-template-columns: 280px 1fr;
 }
+.find-ok { color: var(--ok); }
+.find-warn { color: var(--warn); }
+.find-info { color: var(--muted); }
 .side-actions {
   display: flex; flex-wrap: wrap; gap: 0.3rem;
   padding: 0.45rem 0.55rem; border-top: 1px solid var(--line);

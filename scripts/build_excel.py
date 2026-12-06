@@ -789,15 +789,19 @@ def export_viewer_json(catalog_rows: list[dict], access_rows: list[dict], layout
     ts48_ref = {}
     spec_status = {}
     isd_r = {}
+    scp_javacard = {}
     ts48_path = ref_dir / "ts48_v7_reference.json"
     spec_path = ref_dir / "spec_status.json"
     isd_r_path = ref_dir / "isd_r.json"
+    scp_path = ref_dir / "scp_javacard.json"
     if ts48_path.exists():
         ts48_ref = json.loads(ts48_path.read_text(encoding="utf-8"))
     if spec_path.exists():
         spec_status = json.loads(spec_path.read_text(encoding="utf-8"))
     if isd_r_path.exists():
         isd_r = json.loads(isd_r_path.read_text(encoding="utf-8"))
+    if scp_path.exists():
+        scp_javacard = json.loads(scp_path.read_text(encoding="utf-8"))
 
     pe_view = build_pe_view(catalog_rows)
     apps = build_application_view(catalog_rows, ts48_ref)
@@ -828,6 +832,7 @@ def export_viewer_json(catalog_rows: list[dict], access_rows: list[dict], layout
         "ts48_reference": ts48_ref,
         "spec_status": spec_status,
         "isd_r": isd_r,
+        "scp_javacard": scp_javacard,
         "pe_asn1_map": build_pe_asn1_map(),
     }
     (VIEWER / "catalog.json").write_text(

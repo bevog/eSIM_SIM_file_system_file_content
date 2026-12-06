@@ -19,6 +19,9 @@
     isdrTab: "overview",
     selectedIsdrCmd: null,
     isdrResult: null,
+    scpTab: "overview",
+    selectedScpProto: null,
+    scpCheck: null,
   };
 
   const ISD_R_FALLBACK = {
@@ -46,13 +49,19 @@
     D6: "UPDATE BINARY",
     DC: "UPDATE RECORD",
     "20": "VERIFY",
+    "50": "INITIALIZE UPDATE",
+    "82": "EXTERNAL AUTHENTICATE",
     "88": "AUTHENTICATE",
     "84": "GET CHALLENGE",
     C0: "GET RESPONSE",
     "70": "MANAGE CHANNEL",
     CA: "GET DATA",
+    D8: "PUT KEY",
     E2: "STORE DATA",
-    F2: "STATUS",
+    E4: "DELETE",
+    E6: "INSTALL",
+    E8: "LOAD",
+    F2: "GET STATUS",
   };
 
   const ISD_R_AID = "A0000005591010FFFFFFFF8900000100";
@@ -112,6 +121,7 @@
       compare: renderCompare,
       apdu: renderApdu,
       isdr: renderIsdr,
+      scp: renderScp,
       arr: renderArr,
       coverage: renderCoverage,
       ts48: renderTs48,
@@ -723,6 +733,22 @@
           }
         }
       } else notes.push("SELECT (empty / MF path)");
+    } else if (ins === "50") {
+      notes.push(`GP INITIALIZE UPDATE KVN=${p1} hostChallenge=${data.join("")}`);
+    } else if (ins === "82") {
+      notes.push(`GP EXTERNAL AUTHENTICATE secLevel=${p1} (cryptogram redacted)`);
+      data = data.map(() => "FF");
+    } else if (ins === "E4") {
+      notes.push("GP DELETE (destructive — not executed by workbench)");
+    } else if (ins === "E6") {
+      notes.push("GP INSTALL");
+    } else if (ins === "E8") {
+      notes.push("GP LOAD (CAP)");
+    } else if (ins === "D8") {
+      notes.push("GP PUT KEY (dangerous — not executed)");
+      data = data.map(() => "FF");
+    } else if (ins === "F2") {
+      notes.push(`GP GET STATUS P1=${p1} P2=${p2}`);
     } else if (ins === "E2") {
       const payload = data.join("");
       const es10 = {
@@ -1086,6 +1112,173 @@
       out.hidden = false;
       out.textContent = JSON.stringify(body.decoded, null, 2);
       setStatus(`Decoded ${body.command_id}`);
+    } catch (err) {
+      out.hidden = false;
+      out.textContent = `Decode error: ${err.message}`;
+    }
+  }
+
+  /* ---------- SCP / JavaCard ---------- */
+  function scpRef() {
+    return state.data?.scp_javacard && Object.keys(state.data.scp_javacard).length
+      ? state.data.scp_javacard
+      : { title: "SCP / JavaCard", protocols: [], pi_services: [], gp_commands: [], common_aids: {} };
+  }
+
+  function setScpTab(tab) {
+    state.scpTab = tab;
+    document.querySelectorAll("[data-scp-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.scpTab === tab);
+    });
+    document.querySelectorAll("[data-scp-panel]").forEach((p) => {
+      p.hidden = p.dataset.scpPanel !== tab;
+    });
+  }
+
+  function renderScp() {
+    const ref = scpRef();
+    $("scp-title").textContent = ref.title || "SCP / JavaCard";
+    $("scp-meta").textContent = ref.source || "";
+    $("scp-safety").textContent = ref.safety || "";
+    $("scp-badges").innerHTML = (ref.protocols || [])
+      .slice(0, 4)
+      .map((p) => `<span class="badge">${esc(p.name)}</span>`)
+      .join("");
+    if (!state.selectedScpProto && ref.protocols?.[0]) state.selectedScpProto = ref.protocols[0].id;
+    $("scp-proto-list").innerHTML = (ref.protocols || [])
+      .map((p) => {
+        const active = state.selectedScpProto === p.id ? "active" : "";
+        return `<li><button type="button" class="${active}" data-id="${esc(p.id)}">
+          <span class="pe-name">${esc(p.name)}</span>
+          <span class="pe-meta">id=${esc(p.scp_id)} · ${esc(p.status || "")}</span>
+        </button></li>`;
+      })
+      .join("");
+    $("scp-proto-list").querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedScpProto = btn.dataset.id;
+        setScpTab("overview");
+        renderScp();
+      });
+    });
+    $("scp-svc-list").innerHTML = (ref.pi_services || [])
+      .map(
+        (s) => `<li><button type="button" data-svc="${esc(s.id)}">
+          <span class="pe-name">${esc(s.id)}</span>
+          <span class="pe-meta">${esc(s.asn1 || "")}</span>
+        </button></li>`
+      )
+      .join("");
+    const proto = (ref.protocols || []).find((p) => p.id === state.selectedScpProto) || ref.protocols?.[0];
+    if (proto) {
+      $("scp-detail-title").textContent = proto.name;
+      $("scp-detail-desc").textContent = proto.euicc_role || proto.crypto || "";
+      $("scp-detail-kv").innerHTML = [
+        ["SCP id", proto.scp_id],
+        ["Variant", proto.variant || "—"],
+        ["Crypto", proto.crypto],
+        ["Status", proto.status],
+        ["PI services", (proto.related_pi_services || []).join(", ") || "—"],
+        ["Tooling", proto.tooling || "—"],
+      ]
+        .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`)
+        .join("");
+    }
+    $("scp-aids").innerHTML = Object.entries(ref.common_aids || {})
+      .map(([k, v]) => `<dt>${esc(k)}</dt><dd class="mono">${esc(v)}</dd>`)
+      .join("");
+    $("scp-gp-table").querySelector("tbody").innerHTML = (ref.gp_commands || [])
+      .map((c) => `<tr><td class="mono">${esc(c.ins)}</td><td>${esc(c.name)}</td><td>${esc(c.description || c.apdu_template || "")}</td></tr>`)
+      .join("");
+    const tool = ref.tooling || {};
+    $("scp-tooling").textContent = [tool.docs, tool.sim_reader_gp, tool.workbench_isdr].filter(Boolean).join(" · ");
+    paintScpCheck();
+    setScpTab(state.scpTab);
+  }
+
+  function paintScpCheck() {
+    const chk = state.scpCheck;
+    if (!chk) {
+      $("scp-check-stats").innerHTML = `<div class="stat">Run <b>Check Package</b> or <b>Check Sample</b></div>`;
+      $("scp-svc-table").querySelector("tbody").innerHTML = "";
+      $("scp-sd-table").querySelector("tbody").innerHTML = "";
+      $("scp-key-table").querySelector("tbody").innerHTML = "";
+      $("scp-findings").innerHTML = "";
+      return;
+    }
+    $("scp-check-stats").innerHTML = [
+      `<div class="stat">Hints <b>${esc((chk.scp_hints || []).join(", ") || "—")}</b></div>`,
+      `<div class="stat">SD instances <b>${(chk.security_domains || []).length}</b></div>`,
+      `<div class="stat">Key entries <b>${(chk.keys || []).length}</b></div>`,
+    ].join("");
+    $("scp-svc-table").querySelector("tbody").innerHTML = (chk.services || [])
+      .map((s) => {
+        const v = s.present === true ? "true" : s.present === false ? "false" : "—";
+        return `<tr><td>${esc(s.service)}</td><td class="mono">${v}</td></tr>`;
+      })
+      .join("");
+    $("scp-sd-table").querySelector("tbody").innerHTML = (chk.security_domains || [])
+      .map(
+        (s) => `<tr>
+          <td class="mono">${esc(s.instance_aid)}</td>
+          <td class="mono">${esc(s.package_aid)}</td>
+          <td class="mono">${esc(s.class_aid)}</td>
+          <td class="mono">${esc(s.privileges)}</td>
+          <td>${esc(s.lifecycle)}</td></tr>`
+      )
+      .join("") || `<tr><td colspan="5">None</td></tr>`;
+    const keyRows = [];
+    for (const k of chk.keys || []) {
+      for (const c of k.components || []) {
+        keyRows.push(
+          `<tr><td>${esc(k.kvn)}</td><td>${esc(k.key_id)}</td><td>${esc(k.usage_qualifier)}</td>
+           <td>${esc(c.key_type_name)} (0x${Number(c.key_type).toString(16)})</td><td>${esc(c.mac_length)}</td></tr>`
+        );
+      }
+    }
+    $("scp-key-table").querySelector("tbody").innerHTML = keyRows.join("") || `<tr><td colspan="5">None</td></tr>`;
+    $("scp-findings").innerHTML = (chk.findings || [])
+      .map((f) => {
+        const cls = f.level === "ok" ? "find-ok" : f.level === "warn" ? "find-warn" : "find-info";
+        return `<li class="${cls}">[${esc(f.level)}] ${esc(f.message)}</li>`;
+      })
+      .join("");
+  }
+
+  async function runScpCheck(pkg) {
+    setStatus("Checking SCP / JavaCard…");
+    try {
+      if (!state.apiOk) throw new Error("Workbench API required");
+      const res = await fetch("/api/scp/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ package: pkg || {} }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || res.statusText);
+      state.scpCheck = body;
+      setScpTab("check");
+      renderScp();
+      setStatus(`SCP check · ${(body.scp_hints || []).join(", ") || "done"}`);
+    } catch (err) {
+      setStatus(`SCP check failed: ${err.message}`);
+    }
+  }
+
+  async function decodeScpInitUpdate() {
+    const out = $("scp-init-out");
+    try {
+      if (!state.apiOk) throw new Error("API required");
+      const res = await fetch("/api/scp/decode-init-update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hex: $("scp-init-input").value }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || res.statusText);
+      out.hidden = false;
+      out.textContent = JSON.stringify(body, null, 2);
+      setStatus(`INIT UPDATE → ${body.protocol || "?"}`);
     } catch (err) {
       out.hidden = false;
       out.textContent = `Decode error: ${err.message}`;
@@ -1479,6 +1672,39 @@
         setView("apdu");
         decodeApduInteractive();
       }
+    });
+    document.querySelectorAll("[data-scp-tab]").forEach((b) => {
+      b.addEventListener("click", () => setScpTab(b.dataset.scpTab));
+    });
+    $("scp-check-pkg").addEventListener("click", () => {
+      if (!state.package) {
+        setStatus("Open a package first (or use Check Sample)");
+        return;
+      }
+      runScpCheck(state.package);
+    });
+    $("scp-check-sample").addEventListener("click", async () => {
+      try {
+        let pkg = state.package;
+        if (!pkg) {
+          if (state.apiOk) {
+            const res = await fetch("/api/sample-profile", { cache: "no-store" });
+            pkg = await res.json();
+            if (!res.ok) throw new Error(pkg.error || res.statusText);
+          } else {
+            const res = await fetch("./samples/ts48_suci_summary.json", { cache: "no-store" });
+            pkg = await res.json();
+          }
+          acceptPackage(pkg, "TS48 sample (SCP check)");
+        }
+        await runScpCheck(pkg);
+      } catch (err) {
+        setStatus(`Sample SCP check failed: ${err.message}`);
+      }
+    });
+    $("scp-init-btn").addEventListener("click", () => decodeScpInitUpdate());
+    $("scp-init-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") decodeScpInitUpdate();
     });
     $("cov-missing").addEventListener("change", () => renderCoverage());
     $("cov-q").addEventListener("input", () => renderCoverage());

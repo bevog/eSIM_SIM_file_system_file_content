@@ -13,6 +13,9 @@ Serves ``viewer/`` and exposes:
   GET  /api/isdr/readers     (PC/SC readers if pyscard present)
   POST /api/isdr/decode      (decode ES10 response hex)
   POST /api/isdr/read        (live PC/SC ISD-R ES10 reads, allow-listed)
+  GET  /api/scp              (SCP / JavaCard reference)
+  POST /api/scp/check        (audit package services + SecurityDomain keys)
+  POST /api/scp/decode-init-update (parse INITIALIZE UPDATE response)
 """
 
 from __future__ import annotations
@@ -39,6 +42,7 @@ SAMPLE_JSON = DER / "samples" / "TS48_BERTLV_SUCI.json"
 SAMPLE_DER = DER / "samples" / "TS48_BERTLV_SUCI.der"
 TS48_REF = DATA / "reference" / "ts48_v7_reference.json"
 ISD_R_REF = DATA / "reference" / "isd_r.json"
+SCP_REF = DATA / "reference" / "scp_javacard.json"
 CATALOG_CSV = DATA / "file_catalog.csv"
 ARR_CSV = DATA / "access_rules.csv"
 
@@ -51,13 +55,26 @@ INS_MAP = {
     0xD6: "UPDATE BINARY",
     0xDC: "UPDATE RECORD",
     0x20: "VERIFY",
+    0x50: "INITIALIZE UPDATE",
+    0x82: "EXTERNAL AUTHENTICATE",
     0x88: "AUTHENTICATE",
     0x84: "GET CHALLENGE",
     0xC0: "GET RESPONSE",
     0x70: "MANAGE CHANNEL",
     0xCA: "GET DATA",
+    0xD8: "PUT KEY",
     0xE2: "STORE DATA",
-    0xF2: "STATUS",
+    0xE4: "DELETE",
+    0xE6: "INSTALL",
+    0xE8: "LOAD",
+    0xF2: "GET STATUS",
+}
+
+KEY_TYPE_NAMES = {
+    0x80: "DES",
+    0x81: "Triple-DES (16)",
+    0x82: "Triple-DES (24)",
+    0x88: "AES",
 }
 
 
@@ -164,6 +181,32 @@ def decode_apdu(hex_str: str, catalog=None) -> dict:
                     decode["application"] = app
         else:
             decode["notes"].append("SELECT (empty / MF path)")
+    elif ins == 0x50:
+        decode["notes"].append(f"GP INITIALIZE UPDATE KVN={p1:02X} hostChallenge={data.hex().upper()}")
+        decode["gp"] = "INITIALIZE UPDATE"
+        if len(data) in (8, 16):
+            decode["notes"].append("Challenge length suggests SCP03 S8 (8) or S16 (16) / SCP02 (8)")
+    elif ins == 0x82:
+        decode["notes"].append(f"GP EXTERNAL AUTHENTICATE secLevel={p1:02X}")
+        decode["gp"] = "EXTERNAL AUTHENTICATE"
+        decode["data_hex"] = "FF" * len(data) if data else ""
+        decode["notes"].append("Host cryptogram redacted")
+    elif ins == 0xE4:
+        decode["notes"].append("GP DELETE (destructive — not executed by workbench)")
+        decode["gp"] = "DELETE"
+    elif ins == 0xE6:
+        decode["notes"].append("GP INSTALL")
+        decode["gp"] = "INSTALL"
+    elif ins == 0xE8:
+        decode["notes"].append("GP LOAD (CAP block)")
+        decode["gp"] = "LOAD"
+    elif ins == 0xD8:
+        decode["notes"].append("GP PUT KEY (dangerous — not executed by workbench)")
+        decode["gp"] = "PUT KEY"
+        decode["data_hex"] = "FF" * len(data) if data else ""
+    elif ins == 0xF2:
+        decode["notes"].append(f"GP GET STATUS P1={p1:02X} P2={p2:02X}")
+        decode["gp"] = "GET STATUS"
     elif ins == 0xE2:
         decode["notes"].append(f"STORE DATA (GlobalPlatform) P1={p1:02X} seq={p2}")
         payload = data.hex().upper()
@@ -193,6 +236,165 @@ def load_isdr_ref() -> dict:
     if ISD_R_REF.exists():
         return json.loads(ISD_R_REF.read_text(encoding="utf-8"))
     return {"aid": ISD_R_AID, "es10_reads": []}
+
+
+def load_scp_ref() -> dict:
+    if SCP_REF.exists():
+        return json.loads(SCP_REF.read_text(encoding="utf-8"))
+    return {"protocols": [], "pi_services": []}
+
+
+def decode_initialize_update(response_hex: str) -> dict:
+    raw = _hex_bytes(response_hex)
+    if len(raw) < 12:
+        raise ValueError("INITIALIZE UPDATE response too short")
+    # Common layouts:
+    # SCP02: key_div(10) + kvn(1) + scp_id(1) + i(1) + card_chal(6) + card_crypt(8) = 28
+    # SCP03: key_div(10?) + ... scp_id at offset varies; GP often:
+    #   28-byte S8 or longer for S16
+    out: dict = {"length": len(raw), "raw_hex": raw.hex().upper()}
+    # Heuristic used by sim_reader: look for scp_id byte
+    # For classic 28-byte SCP02 response:
+    if len(raw) >= 28:
+        out["key_diversification_data"] = raw[0:10].hex().upper()
+        out["key_version_number"] = raw[10]
+        scp_id = raw[11]
+        out["scp_id"] = f"{scp_id:02X}"
+        out["i_param"] = f"{raw[12]:02X}"
+        if scp_id == 0x02:
+            out["protocol"] = "SCP02"
+            out["card_challenge"] = raw[13:19].hex().upper()
+            out["card_cryptogram"] = raw[19:27].hex().upper()
+        elif scp_id == 0x03:
+            out["protocol"] = "SCP03"
+            # SCP03 often: after i_param, card challenge 8 or 16, cryptogram 8 or 16
+            rest = raw[13:]
+            if len(rest) >= 24:
+                out["card_challenge"] = rest[0:16].hex().upper()
+                out["card_cryptogram"] = rest[16:32].hex().upper() if len(rest) >= 32 else rest[16:].hex().upper()
+                out["mode"] = "S16-like"
+            elif len(rest) >= 16:
+                out["card_challenge"] = rest[0:8].hex().upper()
+                out["card_cryptogram"] = rest[8:16].hex().upper()
+                out["mode"] = "S8-like"
+        else:
+            out["protocol"] = f"unknown/scp_id={scp_id:02X}"
+    else:
+        # Try find 0x02/0x03 near start
+        for i in range(min(16, len(raw) - 1)):
+            if raw[i] in (0x02, 0x03):
+                out["scp_id_offset"] = i
+                out["scp_id"] = f"{raw[i]:02X}"
+                out["protocol"] = "SCP02" if raw[i] == 0x02 else "SCP03"
+                break
+        out.setdefault("protocol", "unrecognized layout")
+    out["notes"] = [
+        "Decode is structural only — cryptograms are not verified without static keys.",
+        "Use der/third_party/sim_reader gp probe for key verification on lab cards.",
+    ]
+    return out
+
+
+def check_scp_javacard(package: dict | None = None) -> dict:
+    """Audit mandatory services + PE-SecurityDomain key metadata (keys redacted)."""
+    ref = load_scp_ref()
+    summary = (package or {}).get("summary") or {}
+    services = summary.get("mandatoryServices") or summary.get("MandatoryServices") or {}
+    # normalize keys
+    if not services and package:
+        for el in package.get("elements") or []:
+            if el.get("name") == "header":
+                val = el.get("value") or {}
+                services = val.get("MandatoryServices") or {}
+                break
+
+    watched = ["JavaCard", "Multos", "Contactless", "SCP11ac", "SCP11cAuth", "S16Mode"]
+    service_rows = []
+    for name in watched:
+        present = None
+        for k, v in services.items():
+            if k.lower() == name.lower():
+                present = bool(v)
+                break
+        service_rows.append({"service": name, "present": present, "status": "set" if present is not None else "missing"})
+
+    findings = []
+    jc = next((r for r in service_rows if r["service"] == "JavaCard"), None)
+    if jc and jc["present"] is False:
+        findings.append({"level": "info", "message": "JavaCard mandatory service is false — CAP/runtime applets beyond fixed NAAs not advertised."})
+    if jc and jc["present"] is True:
+        findings.append({"level": "ok", "message": "JavaCard service advertised."})
+    for sid in ("SCP11ac", "SCP11cAuth", "S16Mode"):
+        row = next((r for r in service_rows if r["service"] == sid), None)
+        if row and row["present"]:
+            findings.append({"level": "ok", "message": f"{sid} advertised in eUICC-Mandatory-services."})
+
+    sd_keys = []
+    sd_instances = []
+    for el in (package or {}).get("elements") or []:
+        if el.get("name") != "securityDomain":
+            continue
+        val = el.get("value") or {}
+        inst = val.get("Instance") or {}
+        if inst:
+            sd_instances.append(
+                {
+                    "instance_aid": (inst.get("InstanceAID") or "").upper(),
+                    "package_aid": (inst.get("ApplicationLoadPackageAID") or "").upper(),
+                    "class_aid": (inst.get("ClassAID") or "").upper(),
+                    "privileges": inst.get("ApplicationPrivileges") or "",
+                    "lifecycle": inst.get("LifeCycleState"),
+                }
+            )
+        for key in val.get("KeyList") or []:
+            comps = []
+            for c in key.get("KeyComponents") or []:
+                kt = c.get("KeyType")
+                try:
+                    kt_i = int(kt)
+                except (TypeError, ValueError):
+                    kt_i = None
+                comps.append(
+                    {
+                        "key_type": kt_i,
+                        "key_type_name": KEY_TYPE_NAMES.get(kt_i, f"type_{kt}"),
+                        "mac_length": c.get("MACLength"),
+                        "key_data": "[redacted]",
+                    }
+                )
+            sd_keys.append(
+                {
+                    "kvn": key.get("KeyVersionNumber"),
+                    "key_id": key.get("KeyIdentifier"),
+                    "usage_qualifier": key.get("KeyUsageQualifier"),
+                    "components": comps,
+                }
+            )
+
+    scp_hints = set()
+    for k in sd_keys:
+        for c in k["components"]:
+            if c["key_type"] in (0x80, 0x81, 0x82):
+                scp_hints.add("SCP02 (3DES key type)")
+            if c["key_type"] == 0x88:
+                scp_hints.add("SCP03 (AES key type)")
+    if scp_hints:
+        findings.append({"level": "ok", "message": "SecurityDomain key types suggest: " + ", ".join(sorted(scp_hints))})
+    if not package:
+        findings.append({"level": "warn", "message": "No package supplied — open a DER/JSON package or POST summary+elements."})
+    elif not sd_keys:
+        findings.append({"level": "warn", "message": "No PE-SecurityDomain KeyList found in package."})
+
+    return {
+        "title": ref.get("title") or "SCP / JavaCard check",
+        "services": service_rows,
+        "security_domains": sd_instances,
+        "keys": sd_keys,
+        "scp_hints": sorted(scp_hints),
+        "findings": findings,
+        "protocols": ref.get("protocols") or [],
+        "pi_services_ref": ref.get("pi_services") or [],
+    }
 
 
 def _ensure_inspector_path() -> None:
@@ -457,6 +659,9 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
             if path == "/api/isdr/readers":
                 self._json(200, list_isdr_readers())
                 return
+            if path in ("/api/scp", "/api/scp/"):
+                self._json(200, load_scp_ref())
+                return
             if path == "/api/arr" or path == "/api/arr/":
                 rows = list(load_arr_table().values())
                 rows.sort(key=lambda r: (r.get("Profile_Family") or "", int(r.get("Rule_No") or 0)))
@@ -500,6 +705,18 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
                     return
                 result = isdr_live_read(reader_name=body.get("reader") or None)
                 self._json(200, result)
+                return
+            if path == "/api/scp/check":
+                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                pkg = body.get("package") or body
+                if "elements" not in pkg and "summary" not in pkg:
+                    # allow empty → findings warn
+                    pkg = body if body else None
+                self._json(200, check_scp_javacard(pkg if isinstance(pkg, dict) else None))
+                return
+            if path == "/api/scp/decode-init-update":
+                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                self._json(200, decode_initialize_update(body.get("hex") or body.get("response") or ""))
                 return
             if path == "/api/convert":
                 ctype = self.headers.get("Content-Type", "")
@@ -554,7 +771,7 @@ def main() -> int:
     print(f"Profile Workbench + API: http://{args.host}:{args.port}/")
     print(
         "API: /api/health /api/sample-profile /api/convert /api/apdu/decode "
-        "/api/coverage /api/arr /api/isdr /api/isdr/demo /api/isdr/read"
+        "/api/coverage /api/arr /api/isdr /api/scp /api/scp/check"
     )
     try:
         httpd.serve_forever()

@@ -32,6 +32,8 @@ Workbench APIs (same process as the UI):
 | `GET /api/coverage` | Catalog ↔ TS.48 critical-file coverage |
 | `GET /api/isdr` · `/demo` · `/readers` | ISD-R AID + ES10 catalog / synthetic / PC/SC |
 | `POST /api/isdr/decode` · `/read` | Decode ES10 response · live allow-listed ISD-R reads |
+| `GET /api/scp` · `POST /api/scp/check` | SCP/JavaCard reference · package SD/key audit |
+| `POST /api/scp/decode-init-update` | Detect SCP02 vs SCP03 from INIT UPDATE response |
 
 ## Specs
 
@@ -68,6 +70,7 @@ docs/            Hierarchy, combine notes, workshop extracts
 | Compare | Full vs IoT Minimal |
 | APDU Trace + live decode | eSIM Tracer Info View |
 | ISD-R | Select AID + ES10 reads (EID, profiles, Info1/2, addresses) |
+| SCP / JavaCard | SCP02/03/11 catalog, PI services, SD key audit |
 | ARR Browser | Access-rule hex + referencing files |
 | TS.48 Coverage | GTP critical files vs catalog |
 | TS.48 / Spec Status | GTP + WS2026 pins |
