@@ -16,6 +16,27 @@
     coverage: null,
     apiOk: false,
     selectedPkgIndex: null,
+    isdrTab: "overview",
+    selectedIsdrCmd: null,
+    isdrResult: null,
+  };
+
+  const ISD_R_FALLBACK = {
+    title: "ISD-R (Issuer Security Domain – Root)",
+    aid: "A0000005591010FFFFFFFF8900000100",
+    aid_notes: "GSMA SGP.22 / SGP.32 eUICC root security domain for local profile assistant (ES10x).",
+    select_apdu: "00A4040010A0000005591010FFFFFFFF8900000100",
+    safety: "Workbench only exposes allow-listed ES10 reads.",
+    related_aids: {
+      "ISD-R": "A0000005591010FFFFFFFF8900000100",
+    },
+    es10_reads: [
+      { id: "euicc_info1", name: "GetEuiccInfo1", tag: "BF20", payload_hex: "BF2000", store_data_apdu: "80E2910003BF2000", description: "eUICC Info1", interface: "ES10b" },
+      { id: "euicc_info2", name: "GetEuiccInfo2", tag: "BF22", payload_hex: "BF2200", store_data_apdu: "80E2910003BF2200", description: "eUICC Info2", interface: "ES10b" },
+      { id: "eid", name: "GetEuiccData (EID)", tag: "BF3E", payload_hex: "BF3E035C015A", store_data_apdu: "80E2910006BF3E035C015A", description: "Read EID", interface: "ES10c" },
+      { id: "profiles", name: "ProfileInfoListRequest", tag: "BF2D", payload_hex: "BF2D00", store_data_apdu: "80E2910003BF2D00", description: "List profiles", interface: "ES10c" },
+      { id: "addresses", name: "EuiccConfiguredAddresses", tag: "BF3C", payload_hex: "BF3C00", store_data_apdu: "80E2910003BF3C00", description: "SM-DP+/SM-DS addresses", interface: "ES10a" },
+    ],
   };
 
   const INS_MAP = {
@@ -30,8 +51,11 @@
     C0: "GET RESPONSE",
     "70": "MANAGE CHANNEL",
     CA: "GET DATA",
+    E2: "STORE DATA",
     F2: "STATUS",
   };
+
+  const ISD_R_AID = "A0000005591010FFFFFFFF8900000100";
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) =>
@@ -87,6 +111,7 @@
       package: renderPackage,
       compare: renderCompare,
       apdu: renderApdu,
+      isdr: renderIsdr,
       arr: renderArr,
       coverage: renderCoverage,
       ts48: renderTs48,
@@ -376,19 +401,30 @@
     $("app-list").querySelectorAll("button").forEach((b) => {
       b.addEventListener("click", () => {
         state.selectedApp = b.dataset.app;
+        if (b.dataset.app === "ISD-R") {
+          setView("isdr");
+          return;
+        }
         renderApps();
       });
     });
     $("app-table").querySelector("tbody").innerHTML = apps
       .map(
-        (a) => `<tr class="${state.selectedApp === a.name ? "selected" : ""}">
+        (a) => `<tr class="${state.selectedApp === a.name ? "selected" : ""}" data-app="${esc(a.name)}" style="cursor:pointer">
           <td><b>${esc(a.name)}</b></td>
           <td class="mono">${esc(a.aid)}</td>
           <td class="mono">${esc(a.file_id || a.adf)}</td>
           <td>${a.file_count}</td><td>${a.mandatory}</td><td>${a.optional}</td>
-          <td>${esc(a.description)}</td></tr>`
+          <td>${esc(a.description)}${a.name === "ISD-R" ? " · open ISD-R view" : ""}</td></tr>`
       )
       .join("");
+    $("app-table").querySelectorAll("tbody tr").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        state.selectedApp = tr.dataset.app;
+        if (tr.dataset.app === "ISD-R") setView("isdr");
+        else renderApps();
+      });
+    });
     const sel = apps.find((a) => a.name === state.selectedApp) || apps[0];
     $("app-samples").innerHTML = (sel?.sample_files || []).map((s) => `<li>${esc(s)}</li>`).join("") || "<li>—</li>";
     if (sel) $("app-title").textContent = `Application: ${sel.name}`;
@@ -672,6 +708,10 @@
       } else if (data.length >= 5) {
         aid = data.join("");
         notes.push(`SELECT by AID (${data.length} bytes)`);
+        if (aid === ISD_R_AID || aid.startsWith("A0000005591010")) {
+          application = "ISD-R";
+          notes.push("Matches GSMA ISD-R (eUICC profile management)");
+        }
         const apps = state.data?.ts48_reference?.applications || {};
         for (const [app, meta] of Object.entries(apps)) {
           const prefix = String(meta.aid || meta.aid_prefix || "")
@@ -683,6 +723,17 @@
           }
         }
       } else notes.push("SELECT (empty / MF path)");
+    } else if (ins === "E2") {
+      const payload = data.join("");
+      const es10 = {
+        BF2000: "GetEuiccInfo1",
+        BF2200: "GetEuiccInfo2",
+        BF3E035C015A: "GetEuiccData (EID)",
+        BF2D00: "ProfileInfoListRequest",
+        BF3C00: "EuiccConfiguredAddresses",
+      };
+      notes.push(`STORE DATA P1=${p1} seq=${p2}`);
+      if (es10[payload]) notes.push(`ES10 allow-listed read: ${es10[payload]}`);
     } else if (ins === "B0") {
       notes.push(`READ BINARY offset=${(parseInt(p1, 16) << 8) | parseInt(p2, 16)} le=${le}`);
     } else if (ins === "B2") {
@@ -820,6 +871,225 @@
     ]
       .filter(Boolean)
       .join("\n");
+  }
+
+  /* ---------- ISD-R / ES10 ---------- */
+  function isdrRef() {
+    return state.data?.isd_r && Object.keys(state.data.isd_r).length
+      ? state.data.isd_r
+      : ISD_R_FALLBACK;
+  }
+
+  function setIsdrTab(tab) {
+    state.isdrTab = tab;
+    document.querySelectorAll("[data-isdr-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.isdrTab === tab);
+    });
+    document.querySelectorAll("[data-isdr-panel]").forEach((p) => {
+      p.hidden = p.dataset.isdrPanel !== tab;
+    });
+  }
+
+  function renderIsdr() {
+    const ref = isdrRef();
+    const cmds = ref.es10_reads || [];
+    if (!state.selectedIsdrCmd && cmds[0]) state.selectedIsdrCmd = cmds[0].id;
+    $("isdr-title").textContent = ref.title || "ISD-R";
+    $("isdr-meta").textContent = ref.aid_notes || "";
+    $("isdr-aid").textContent = `AID ${ref.aid || ""}`;
+    $("isdr-safety").textContent = ref.safety || "";
+    $("isdr-select-apdu").textContent = ref.select_apdu || "";
+    $("isdr-badges").innerHTML = (ref.specs || ["SGP.22", "ES10x"])
+      .map((s) => `<span class="badge yes">${esc(s)}</span>`)
+      .join("");
+    $("isdr-related").innerHTML = Object.entries(ref.related_aids || {})
+      .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`)
+      .join("");
+    $("isdr-cmd-list").innerHTML = cmds
+      .map((c) => {
+        const active = state.selectedIsdrCmd === c.id ? "active" : "";
+        return `<li><button type="button" class="${active}" data-id="${esc(c.id)}">
+          <span class="pe-name">${esc(c.name)}</span>
+          <span class="pe-meta">${esc(c.interface)} · ${esc(c.tag)}</span>
+        </button></li>`;
+      })
+      .join("");
+    $("isdr-cmd-list").querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedIsdrCmd = btn.dataset.id;
+        setIsdrTab("command");
+        renderIsdr();
+      });
+    });
+    const cmd = cmds.find((c) => c.id === state.selectedIsdrCmd) || cmds[0];
+    if (cmd) {
+      $("isdr-cmd-title").textContent = cmd.name;
+      $("isdr-cmd-desc").textContent = cmd.description || "";
+      $("isdr-cmd-kv").innerHTML = [
+        ["ID", cmd.id],
+        ["Interface", cmd.interface],
+        ["Tag", cmd.tag],
+        ["Payload", cmd.payload_hex],
+      ]
+        .map(([k, v]) => `<dt>${esc(k)}</dt><dd class="mono">${esc(v)}</dd>`)
+        .join("");
+      $("isdr-cmd-apdu").textContent = cmd.store_data_apdu || "";
+    }
+    paintIsdrResult();
+    paintIsdrPackage();
+    setIsdrTab(state.isdrTab);
+    refreshIsdrReaders().catch(() => {});
+  }
+
+  function paintIsdrResult() {
+    const info = state.isdrResult;
+    if (!info) {
+      $("isdr-result-meta").textContent = "Run Load Demo or Read Card to populate.";
+      $("isdr-result-table").querySelector("tbody").innerHTML = "";
+      $("isdr-profiles").querySelector("tbody").innerHTML = "";
+      $("isdr-result-raw").textContent = "";
+      $("isdr-summary").innerHTML = "";
+      return;
+    }
+    $("isdr-result-meta").textContent = `${info.mode || info.status || "result"} · AID ${info.isd_r_aid || ""}`;
+    const rows = [];
+    if (info.eid) rows.push(["EID", info.eid]);
+    if (info.status) rows.push(["Status", info.status]);
+    if (info.note) rows.push(["Note", info.note]);
+    for (const section of ["euicc_info1", "euicc_info2", "addresses"]) {
+      for (const [k, v] of Object.entries(info[section] || {})) {
+        rows.push([`${section}.${k}`, Array.isArray(v) ? v.join(", ") : String(v)]);
+      }
+    }
+    $("isdr-result-table").querySelector("tbody").innerHTML = rows
+      .map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`)
+      .join("");
+    $("isdr-profiles").querySelector("tbody").innerHTML = (info.profiles || [])
+      .map(
+        (p) => `<tr>
+          <td class="mono">${esc(p.iccid)}</td>
+          <td>${esc(p.state)}</td>
+          <td>${esc(p.profile_class)}</td>
+          <td>${esc(p.profile_name || p.nickname || "")}</td>
+          <td class="mono">${esc(p.isdp_aid)}</td></tr>`
+      )
+      .join("") || `<tr><td colspan="5">No profiles</td></tr>`;
+    const rawBits = Object.keys(info)
+      .filter((k) => k.endsWith("_raw"))
+      .map((k) => `${k}:\n${info[k]}`);
+    $("isdr-result-raw").textContent = rawBits.join("\n\n") || JSON.stringify(info, null, 2);
+    $("isdr-summary").innerHTML = [
+      info.eid && `<div class="stat">EID <b>${esc(info.eid)}</b></div>`,
+      `<div class="stat">Profiles <b>${(info.profiles || []).length}</b></div>`,
+      info.euicc_info1?.svn && `<div class="stat">SVN <b>${esc(info.euicc_info1.svn)}</b></div>`,
+      info.mode && `<div class="stat">Mode <b>${esc(info.mode)}</b></div>`,
+    ]
+      .filter(Boolean)
+      .join("");
+  }
+
+  function paintIsdrPackage() {
+    const pkg = state.package;
+    const els = (pkg?.elements || []).filter((e) =>
+      /securityDomain|rfm/i.test(e.name || "")
+    );
+    if (!els.length) {
+      $("isdr-pkg-empty").hidden = false;
+      $("isdr-pkg-body").hidden = true;
+      $("isdr-pkg-empty").textContent = pkg
+        ? "Opened package has no securityDomain / rfm PEs."
+        : "Open a DER/JSON package to show PE-SecurityDomain / RFM from the converter.";
+      return;
+    }
+    $("isdr-pkg-empty").hidden = true;
+    $("isdr-pkg-body").hidden = false;
+    $("isdr-pkg-body").textContent = JSON.stringify(
+      els.map((e) => ({ index: e.index, name: e.name, value: e.value })),
+      null,
+      2
+    );
+  }
+
+  async function refreshIsdrReaders() {
+    const el = $("isdr-readers");
+    if (!state.apiOk) {
+      el.textContent = "API offline — demo decode still works locally after Load Demo via static fallback.";
+      return;
+    }
+    try {
+      const res = await fetch("/api/isdr/readers", { cache: "no-store" });
+      const body = await res.json();
+      if (!body.available) {
+        el.textContent = body.detail || "pyscard not installed";
+      } else if (!body.readers?.length) {
+        el.textContent = "PC/SC ready — no readers attached (use Load Demo).";
+      } else {
+        el.textContent = `Readers: ${body.readers.join(" · ")}`;
+      }
+    } catch (err) {
+      el.textContent = `Readers probe failed: ${err.message}`;
+    }
+  }
+
+  async function loadIsdrDemo() {
+    setStatus("Loading ISD-R demo…");
+    try {
+      let info;
+      if (state.apiOk) {
+        const res = await fetch("/api/isdr/demo", { cache: "no-store" });
+        info = await res.json();
+        if (!res.ok) throw new Error(info.error || res.statusText);
+      } else {
+        throw new Error("API required for demo decode");
+      }
+      state.isdrResult = info;
+      setIsdrTab("result");
+      renderIsdr();
+      setStatus(`ISD-R demo · EID ${info.eid || "—"}`);
+    } catch (err) {
+      setStatus(`ISD-R demo failed: ${err.message}`);
+    }
+  }
+
+  async function loadIsdrLive() {
+    setStatus("Reading ISD-R from card…");
+    try {
+      if (!state.apiOk) throw new Error("Workbench API required");
+      const res = await fetch("/api/isdr/read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const info = await res.json();
+      if (!res.ok) throw new Error(info.error || res.statusText);
+      state.isdrResult = info;
+      setIsdrTab("result");
+      renderIsdr();
+      setStatus(`ISD-R live · EID ${info.eid || info.status || "ok"}`);
+    } catch (err) {
+      setStatus(`ISD-R card read failed: ${err.message}`);
+    }
+  }
+
+  async function decodeIsdrResponse() {
+    const hex = $("isdr-decode-input").value;
+    const out = $("isdr-decode-out");
+    try {
+      if (!state.apiOk) throw new Error("API required for ES10 decode");
+      const res = await fetch("/api/isdr/decode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ command_id: state.selectedIsdrCmd || "", hex }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || res.statusText);
+      out.hidden = false;
+      out.textContent = JSON.stringify(body.decoded, null, 2);
+      setStatus(`Decoded ${body.command_id}`);
+    } catch (err) {
+      out.hidden = false;
+      out.textContent = `Decode error: ${err.message}`;
+    }
   }
 
   /* ---------- ARR Browser ---------- */
@@ -1190,6 +1460,26 @@
       renderArr();
     });
     $("arr-q").addEventListener("input", renderArr);
+    document.querySelectorAll("[data-isdr-tab]").forEach((b) => {
+      b.addEventListener("click", () => {
+        setIsdrTab(b.dataset.isdrTab);
+      });
+    });
+    $("isdr-demo").addEventListener("click", () => loadIsdrDemo());
+    $("isdr-live").addEventListener("click", () => loadIsdrLive());
+    $("isdr-refresh-readers").addEventListener("click", () => refreshIsdrReaders());
+    $("isdr-decode-btn").addEventListener("click", () => decodeIsdrResponse());
+    $("isdr-decode-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") decodeIsdrResponse();
+    });
+    $("isdr-send-apdu").addEventListener("click", () => {
+      const cmd = (isdrRef().es10_reads || []).find((c) => c.id === state.selectedIsdrCmd);
+      if (cmd?.store_data_apdu) {
+        $("apdu-decode-input").value = cmd.store_data_apdu;
+        setView("apdu");
+        decodeApduInteractive();
+      }
+    });
     $("cov-missing").addEventListener("change", () => renderCoverage());
     $("cov-q").addEventListener("input", () => renderCoverage());
     $("cov-refresh").addEventListener("click", async () => {

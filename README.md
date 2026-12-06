@@ -30,6 +30,8 @@ Workbench APIs (same process as the UI):
 | `POST /api/apdu/decode` | Decode APDU + catalog/TS.48 hits |
 | `GET /api/arr` · `/api/arr/<family>/<no>` | Access-rule browser data |
 | `GET /api/coverage` | Catalog ↔ TS.48 critical-file coverage |
+| `GET /api/isdr` · `/demo` · `/readers` | ISD-R AID + ES10 catalog / synthetic / PC/SC |
+| `POST /api/isdr/decode` · `/read` | Decode ES10 response · live allow-listed ISD-R reads |
 
 ## Specs
 
@@ -65,6 +67,7 @@ docs/            Hierarchy, combine notes, workshop extracts
 | Opened Package | DER/JSON PE values from converter |
 | Compare | Full vs IoT Minimal |
 | APDU Trace + live decode | eSIM Tracer Info View |
+| ISD-R | Select AID + ES10 reads (EID, profiles, Info1/2, addresses) |
 | ARR Browser | Access-rule hex + referencing files |
 | TS.48 Coverage | GTP critical files vs catalog |
 | TS.48 / Spec Status | GTP + WS2026 pins |

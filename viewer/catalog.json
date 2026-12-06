@@ -48679,6 +48679,71 @@
       }
     ]
   },
+  "isd_r": {
+    "title": "ISD-R (Issuer Security Domain – Root)",
+    "aid": "A0000005591010FFFFFFFF8900000100",
+    "aid_notes": "GSMA SGP.22 / SGP.32 eUICC root security domain for local profile assistant (ES10x).",
+    "select_apdu": "00A4040010A0000005591010FFFFFFFF8900000100",
+    "select_apdu_channel": "01A4040010A0000005591010FFFFFFFF8900000100",
+    "specs": [
+      "GSMA SGP.22",
+      "GSMA SGP.32",
+      "GlobalPlatform Card Specification"
+    ],
+    "es10_reads": [
+      {
+        "id": "euicc_info1",
+        "name": "GetEuiccInfo1",
+        "tag": "BF20",
+        "payload_hex": "BF2000",
+        "store_data_apdu": "80E2910003BF2000",
+        "description": "eUICC Info1 (SVN, CI PKIDs for verification/signing)",
+        "interface": "ES10b"
+      },
+      {
+        "id": "euicc_info2",
+        "name": "GetEuiccInfo2",
+        "tag": "BF22",
+        "payload_hex": "BF2200",
+        "store_data_apdu": "80E2910003BF2200",
+        "description": "eUICC Info2 (profile/svn/firmware versions, capabilities, free NVM/RAM)",
+        "interface": "ES10b"
+      },
+      {
+        "id": "eid",
+        "name": "GetEuiccData (EID)",
+        "tag": "BF3E",
+        "payload_hex": "BF3E035C015A",
+        "store_data_apdu": "80E2910006BF3E035C015A",
+        "description": "Read EID (tag 5A inside EuiccData)",
+        "interface": "ES10c"
+      },
+      {
+        "id": "profiles",
+        "name": "ProfileInfoListRequest",
+        "tag": "BF2D",
+        "payload_hex": "BF2D00",
+        "store_data_apdu": "80E2910003BF2D00",
+        "description": "List installed profiles (ICCID, ISD-P AID, state, nickname, class)",
+        "interface": "ES10c"
+      },
+      {
+        "id": "addresses",
+        "name": "EuiccConfiguredAddresses",
+        "tag": "BF3C",
+        "payload_hex": "BF3C00",
+        "store_data_apdu": "80E2910003BF3C00",
+        "description": "Default SM-DP+ and root SM-DS addresses",
+        "interface": "ES10a"
+      }
+    ],
+    "safety": "Workbench only exposes allow-listed ES10 *reads*. Enable/Disable/Delete/Download profile STORE DATA payloads are refused.",
+    "related_aids": {
+      "ISD-R": "A0000005591010FFFFFFFF8900000100",
+      "ISD-P package prefix (typical)": "A0000005591010FFFFFFFF8900",
+      "ISD-P applet/instance (typical)": "A0000005591010FFFFFFFF89000100"
+    }
+  },
   "pe_asn1_map": [
     {
       "PE_Type": "PE-MF",

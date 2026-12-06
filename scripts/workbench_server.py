@@ -8,6 +8,11 @@ Serves ``viewer/`` and exposes:
   POST /api/apdu/decode      (JSON {\"hex\": \"...\"})
   GET  /api/arr/<family>/<no>
   GET  /api/coverage         (catalog vs TS.48 reference)
+  GET  /api/isdr             (ISD-R reference + ES10 catalog)
+  GET  /api/isdr/demo        (synthetic ES10 decode — no card)
+  GET  /api/isdr/readers     (PC/SC readers if pyscard present)
+  POST /api/isdr/decode      (decode ES10 response hex)
+  POST /api/isdr/read        (live PC/SC ISD-R ES10 reads, allow-listed)
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ import json
 import mimetypes
 import re
 import subprocess
+import sys
 import tempfile
 import traceback
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -27,12 +33,16 @@ ROOT = Path(__file__).resolve().parents[1]
 VIEWER = ROOT / "viewer"
 DATA = ROOT / "data"
 DER = ROOT / "der"
+INSPECTOR_SRC = ROOT / "inspector" / "src"
 CONVERTER = DER / "bin" / "esim_profile_converter"
 SAMPLE_JSON = DER / "samples" / "TS48_BERTLV_SUCI.json"
 SAMPLE_DER = DER / "samples" / "TS48_BERTLV_SUCI.der"
 TS48_REF = DATA / "reference" / "ts48_v7_reference.json"
+ISD_R_REF = DATA / "reference" / "isd_r.json"
 CATALOG_CSV = DATA / "file_catalog.csv"
 ARR_CSV = DATA / "access_rules.csv"
+
+ISD_R_AID = "A0000005591010FFFFFFFF8900000100"
 
 INS_MAP = {
     0xA4: "SELECT",
@@ -46,6 +56,7 @@ INS_MAP = {
     0xC0: "GET RESPONSE",
     0x70: "MANAGE CHANNEL",
     0xCA: "GET DATA",
+    0xE2: "STORE DATA",
     0xF2: "STATUS",
 }
 
@@ -140,6 +151,9 @@ def decode_apdu(hex_str: str, catalog=None) -> dict:
             aid = data.hex().upper()
             decode["aid"] = aid
             decode["notes"].append(f"SELECT by AID ({len(data)} bytes)")
+            if aid == ISD_R_AID or aid.startswith("A0000005591010"):
+                decode["application"] = "ISD-R"
+                decode["notes"].append("Matches GSMA ISD-R (eUICC profile management)")
             ref = {}
             if TS48_REF.exists():
                 ref = json.loads(TS48_REF.read_text(encoding="utf-8")).get("applications") or {}
@@ -150,6 +164,21 @@ def decode_apdu(hex_str: str, catalog=None) -> dict:
                     decode["application"] = app
         else:
             decode["notes"].append("SELECT (empty / MF path)")
+    elif ins == 0xE2:
+        decode["notes"].append(f"STORE DATA (GlobalPlatform) P1={p1:02X} seq={p2}")
+        payload = data.hex().upper()
+        es10 = {
+            "BF2000": "GetEuiccInfo1",
+            "BF2200": "GetEuiccInfo2",
+            "BF3E035C015A": "GetEuiccData (EID)",
+            "BF2D00": "ProfileInfoListRequest",
+            "BF3C00": "EuiccConfiguredAddresses",
+        }
+        if payload in es10:
+            decode["es10"] = es10[payload]
+            decode["notes"].append(f"ES10 allow-listed read: {es10[payload]}")
+        elif payload.startswith("BF"):
+            decode["notes"].append("ES10-looking payload — only allow-listed reads are executed by /api/isdr/read")
     elif ins == 0xB0:
         decode["notes"].append(f"READ BINARY offset={(p1 << 8) | p2} le={decode['le']}")
     elif ins == 0xB2:
@@ -158,6 +187,140 @@ def decode_apdu(hex_str: str, catalog=None) -> dict:
         decode["notes"].append("VERIFY (PIN/CHV) — do not log real PIN values")
         decode["data_hex"] = "FF" * len(data) if data else ""
     return decode
+
+
+def load_isdr_ref() -> dict:
+    if ISD_R_REF.exists():
+        return json.loads(ISD_R_REF.read_text(encoding="utf-8"))
+    return {"aid": ISD_R_AID, "es10_reads": []}
+
+
+def _ensure_inspector_path() -> None:
+    path = str(INSPECTOR_SRC)
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+
+def isdr_demo() -> dict:
+    """Synthetic ES10 responses (no card) using inspector decoders + test vectors."""
+    _ensure_inspector_path()
+    from euicc import (  # type: ignore
+        decode_addresses,
+        decode_eid,
+        decode_euicc_info1,
+        decode_euicc_info2,
+        decode_profiles,
+    )
+
+    # Minimal synthetic TLVs (aligned with inspector/tests/synthetic.py)
+    eid_inner = bytes.fromhex("5A1089049032123451234512345678901235")
+    eid_raw = bytes([0xBF, 0x3E, len(eid_inner)]) + eid_inner
+    info1_body = bytes.fromhex("820302020004")
+    info1_raw = bytes([0xBF, 0x20, len(info1_body)]) + info1_body
+    info2_body = bytes.fromhex("81030203008203020200048303010000840100")
+    info2_raw = bytes([0xBF, 0x22, len(info2_body)]) + info2_body
+    iccid = bytes.fromhex("5A0A98001032547698103214")
+    state = bytes.fromhex("9F700101")
+    name = b"TS48 test"
+    entry = iccid + state + bytes([0x92, len(name)]) + name
+    e3 = bytes([0xE3, len(entry)]) + entry
+    a0 = bytes([0xA0, len(e3)]) + e3
+    profiles_raw = bytes([0xBF, 0x2D, len(a0)]) + a0
+    addr_body = b"\x80\x0esmdp.example.com\x81\x0esmds.example.com"
+    addresses_raw = bytes([0xBF, 0x3C, len(addr_body)]) + addr_body
+
+    return {
+        "mode": "demo",
+        "status": "demo",
+        "isd_r_aid": ISD_R_AID,
+        "eid": decode_eid(eid_raw),
+        "eid_raw": eid_raw.hex().upper(),
+        "euicc_info1": decode_euicc_info1(info1_raw),
+        "euicc_info1_raw": info1_raw.hex().upper(),
+        "euicc_info2": decode_euicc_info2(info2_raw),
+        "euicc_info2_raw": info2_raw.hex().upper(),
+        "profiles": decode_profiles(profiles_raw),
+        "profiles_raw": profiles_raw.hex().upper(),
+        "addresses": decode_addresses(addresses_raw),
+        "addresses_raw": addresses_raw.hex().upper(),
+        "note": "Synthetic vectors — not from a physical eUICC. Use POST /api/isdr/read for a live PC/SC card.",
+    }
+
+
+def isdr_decode_response(command_id: str, response_hex: str) -> dict:
+    _ensure_inspector_path()
+    from euicc import (  # type: ignore
+        decode_addresses,
+        decode_eid,
+        decode_euicc_info1,
+        decode_euicc_info2,
+        decode_profiles,
+    )
+
+    raw = _hex_bytes(response_hex)
+    decoders = {
+        "euicc_info1": decode_euicc_info1,
+        "euicc_info2": decode_euicc_info2,
+        "eid": decode_eid,
+        "profiles": decode_profiles,
+        "addresses": decode_addresses,
+    }
+    # Auto-detect by outer tag when id omitted
+    if not command_id and raw:
+        tag = raw[0]
+        if tag == 0xBF and len(raw) > 1:
+            t2 = raw[1]
+            command_id = {
+                0x20: "euicc_info1",
+                0x22: "euicc_info2",
+                0x3E: "eid",
+                0x2D: "profiles",
+                0x3C: "addresses",
+            }.get(t2, "")
+    if command_id not in decoders:
+        raise ValueError(f"unknown command_id {command_id!r} — use one of {sorted(decoders)}")
+    value = decoders[command_id](raw)
+    return {"command_id": command_id, "decoded": value, "raw_hex": raw.hex().upper()}
+
+
+def list_isdr_readers() -> dict:
+    try:
+        from smartcard.System import readers as pcsc_readers  # type: ignore
+    except ImportError:
+        return {
+            "available": False,
+            "readers": [],
+            "detail": "pyscard not installed (pip install pyscard). Demo mode still works.",
+        }
+    names = [str(r) for r in pcsc_readers()]
+    return {"available": True, "readers": names, "detail": f"{len(names)} reader(s)"}
+
+
+def isdr_live_read(reader_name: str | None = None) -> dict:
+    """Select ISD-R and run allow-listed ES10 reads via inspector card stack."""
+    _ensure_inspector_path()
+    try:
+        from card_reader import read_from_pcsc  # type: ignore
+    except ImportError as exc:
+        raise RuntimeError(f"inspector card_reader unavailable: {exc}") from exc
+    try:
+        from smartcard.System import readers as pcsc_readers  # type: ignore
+    except ImportError as exc:
+        raise RuntimeError("pyscard not installed (pip install pyscard)") from exc
+    if not list(pcsc_readers()):
+        raise RuntimeError("no PC/SC readers — plug in a reader or use /api/isdr/demo")
+    # depth catalog is enough; include_euicc True selects ISD-R
+    profile = read_from_pcsc(reader_name=reader_name, depth="catalog", include_euicc=True)
+    euicc = getattr(profile, "euicc", None) or {}
+    if not euicc:
+        # Some paths stash on dict-like
+        euicc = (getattr(profile, "to_dict", lambda: {})() or {}).get("euicc") or {}
+    if isinstance(euicc, dict) and euicc:
+        out = dict(euicc)
+        out["mode"] = "live"
+        out.setdefault("isd_r_aid", ISD_R_AID)
+        return out
+    raise RuntimeError("card read completed but no eUICC/ISD-R information was returned")
 
 
 def coverage_report() -> dict:
@@ -258,6 +421,7 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
         path = parsed.path
         try:
             if path == "/api/health":
+                readers = list_isdr_readers()
                 self._json(
                     200,
                     {
@@ -265,6 +429,9 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
                         "converter": CONVERTER.exists(),
                         "sample_json": SAMPLE_JSON.exists(),
                         "sample_der": SAMPLE_DER.exists(),
+                        "isd_r": True,
+                        "pcsc": readers.get("available"),
+                        "readers": readers.get("readers") or [],
                     },
                 )
                 return
@@ -280,6 +447,15 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
                 return
             if path == "/api/coverage":
                 self._json(200, coverage_report())
+                return
+            if path in ("/api/isdr", "/api/isdr/"):
+                self._json(200, load_isdr_ref())
+                return
+            if path == "/api/isdr/demo":
+                self._json(200, isdr_demo())
+                return
+            if path == "/api/isdr/readers":
+                self._json(200, list_isdr_readers())
                 return
             if path == "/api/arr" or path == "/api/arr/":
                 rows = list(load_arr_table().values())
@@ -307,6 +483,22 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
             if path == "/api/apdu/decode":
                 body = json.loads(self._read_body().decode("utf-8") or "{}")
                 result = decode_apdu(body.get("hex") or body.get("command") or "")
+                self._json(200, result)
+                return
+            if path == "/api/isdr/decode":
+                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                result = isdr_decode_response(
+                    body.get("command_id") or body.get("id") or "",
+                    body.get("hex") or body.get("response") or "",
+                )
+                self._json(200, result)
+                return
+            if path == "/api/isdr/read":
+                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                if body.get("demo"):
+                    self._json(200, isdr_demo())
+                    return
+                result = isdr_live_read(reader_name=body.get("reader") or None)
                 self._json(200, result)
                 return
             if path == "/api/convert":
@@ -360,7 +552,10 @@ def main() -> int:
     mimetypes.add_type("application/json", ".json")
     httpd = ThreadingHTTPServer((args.host, args.port), WorkbenchHandler)
     print(f"Profile Workbench + API: http://{args.host}:{args.port}/")
-    print("API: /api/health /api/sample-profile /api/convert /api/apdu/decode /api/coverage /api/arr/<family>/<no>")
+    print(
+        "API: /api/health /api/sample-profile /api/convert /api/apdu/decode "
+        "/api/coverage /api/arr /api/isdr /api/isdr/demo /api/isdr/read"
+    )
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

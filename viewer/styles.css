@@ -71,9 +71,15 @@ code, .mono { font-family: var(--mono); }
   grid-template-columns: 1fr;
 }
 .view[data-view-panel="package"],
-.view[data-view-panel="arr"] {
+.view[data-view-panel="arr"],
+.view[data-view-panel="isdr"] {
   grid-template-columns: 280px 1fr;
 }
+.side-actions {
+  display: flex; flex-wrap: wrap; gap: 0.3rem;
+  padding: 0.45rem 0.55rem; border-top: 1px solid var(--line);
+}
+.side-note { padding: 0 0.65rem 0.75rem; font-size: 0.72rem; }
 .view[hidden] { display: none !important; }
 
 .side {
