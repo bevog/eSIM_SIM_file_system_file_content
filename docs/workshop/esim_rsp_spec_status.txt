@@ -1,0 +1,359 @@
+
+--- page 1 ---
+Standardization: eSIM / RSP / Profile
+Status / Update
+
+--- page 2 ---
+GSMA Standardization
+▪ About GSMA
+▪ RSP for M2M Devices 
+▪ RSP for Consumer Devices 
+▪ RSP for eSIM IoT 
+▪ Generic eUICC Test Profile
+▪ FWA Device Testing
+
+
+--- page 3 ---
+▪ The GSMA represents the interests of mobile operators worldwide
+▪ The GSMA is uniting nearly 700 operators with almost 500 companies in the broader 
+mobile ecosystem, including:
+- handset and device makers
+- software companies
+- equipment providers
+- internet companies
+- organisations in adjacent industry sectors
+▪ The GSMA also produces industry-leading events such as the Mobile World Congresses 
+and the Mobile 360 Series conferences
+▪ For more information, please visit the GSMA website at: www.gsma.com
+- About
+©COMPRION GmbH 2026, all rights reserved3
+
+
+--- page 4 ---
+SGP.01 – Embedded SIM Remote Provisioning Architecture - Version 4.3 (November 2022) 
+▪ SGP.01 defines a common global architecture framework to enable the remote 
+provisioning and management of the Embedded UICC (eUICC) in M2M devices
+SGP.02 – Remote Provisioning Architecture for Embedded UICC Technical Specification - 
+Version 4.3 (January 2023)
+▪ SGP.02 provides a technical description of the GSMA’s “Remote Provisioning 
+Architecture for Embedded UICC”
+SGP.05 – Embedded UICC Protection Profile - Version 4.1 (March 2023)
+▪ SGP.05 defines a Protection Profile for the remote provisioning and management of the 
+Embedded UICC in machine-to-machine Devices
+    - RSP Specifications for M2M Devices
+©COMPRION GmbH 2026, all rights reserved4
+
+
+--- page 5 ---
+SGP.11 – Remote Provisioning Architecture for Embedded UICC Test Specification - Version 
+4.2.2 (April 2025) 
+▪ SGP.11 is a test specification used by test labs and Embedded UICC providers to develop 
+tests for the principal components and interfaces used within the RSP for M2M Devices
+SGP.15 – M2M IoT Trust Model - Version 1.0 (November 2017)
+▪ SGP.15 aims to ensure that the dependencies between the different parties in the GSMA 
+M2M RSP architecture and trust model is clear
+SGP.16 – M2M Compliance Process - Version 1.5 (January 2025)
+▪ SGP.16 describes the framework for a M2M product to demonstrate and declare 
+compliance with the GSMA M2M PRDs (SGP.01 and SGP.02) 
+    - RSP Specifications for M2M Devices
+©COMPRION GmbH 2026, all rights reserved5
+
+
+--- page 6 ---
+SGP.21 – eSIM Architecture Specification
+- Version 2.7 (April 2026) - Phase 2 Specification
+- Version 3.1 (December 2023) - Phase 3 Specification
+▪ The SGP.21 versions are the RSP architecture specifications for the principal 
+components and interfaces used within the RSP for Consumer Devices
+SGP.22 – eSIM Technical Specification
+- Version 2.7 (April 2026) - Phase 2 Specification
+- Version 3.1 (December 2023) - Phase 3 Specification
+▪ The SGP.22 versions describe the eUICC architecture, the interfaces and the security 
+functions used within the RSP architecture for Consumer Devices
+    - RSP Specifications for Consumer Devices
+©COMPRION GmbH 2026, all rights reserved6
+
+
+--- page 7 ---
+SGP.23 – eSIM Consumer Test Specification - Version 1.16 (April 2025)
+▪ SGP.23 describes relevant test cases for testing the entities involved in the eUICC remote 
+provisioning system for Phase 2 implementations (according to SGP.22 V2.x)
+To separate the various entities, SGP.23 for Phase 3 implementations (according to SGP.22 
+V3.x) became a multi-stage document
+SGP.23-1 – RSP Test Specification for the eUICC - Version 3.1.3 (January 2025)
+▪ SGP.23-1 defines the test cases for an eUICC version 3. It also covers test optional 
+features as Multiple Enabled Profile (MEP) and Remote Profile Management (RPM)
+…
+    - RSP Specifications for Consumer Devices
+©COMPRION GmbH 2026, all rights reserved7
+
+
+--- page 8 ---
+SGP.23-2 – RSP Test Specification for the Device - Version 3.1 (December 2023)
+▪ SGP.23-2 defines the test cases for a LPA version 3. It also covers test optional features 
+as Multiple Enabled Profile (MEP) and Remote Profile Management (RPM)
+SGP.23-3 – RSP Test Specification for Servers - Version 3.1 (December 2023)
+▪ SGP.23-3 defines the test cases for a SM-DP+ and SM-DS version 3
+SGP.24 – RSP Compliance Process
+- Version 2.7 (July 2026) - Phase 2 Specification
+- Version 3.2.1 (July 2025) - Phase 3 Specification
+▪ SGP.24 describes the framework for products to demonstrate and declare compliance 
+with the GSMA Consumer RSP Architecture and Technical PRDs, SGP.21 and SGP.22
+    - RSP Specifications for Consumer Devices
+©COMPRION GmbH 2026, all rights reserved8
+
+
+--- page 9 ---
+SGP.26 – Test Certificates Definition
+- Version 1.5 (June 2021) - Phase 1 and 2 Specifications
+- Version 3.0.2 (January 2025) - Phase 3 Specification
+▪ SGP.26 defines the Test Certificates that will be used in the tests specified in SGP.23, 
+based on SGP.22
+▪ Test Certificates are based on NIST P-256 and/or BrainpoolP256r1 curves
+▪ Test Certificates SHALL NOT be present in any commercial RSP products in their 
+operational lifecycle
+    - RSP Specifications for Consumer Devices
+©COMPRION GmbH 2026, all rights reserved9
+
+
+--- page 10 ---
+SGP.14 - GSMA eUICC PKI Certificate Policy - Version 2.3 (May 2026)
+▪ SGP.14 defines the policies by which the eUICC PKI will be governed by the eUICC PKI 
+Policy Authority
+FS.04 - SAS-UP Standard - Version 9.3 (July 2024)
+▪ FS.04 describes Sites eligible for auditing include only those carrying out: generation 
+of personalisation data for UICCs, UICC personalisation, value-added fulfilment of 
+UICCs and processing of data for subscription management
+FS.05 - SAS-UP Methodology - Version 10.1 (April 2023)
+▪ FS.05 covers SAS-UP participating stakeholders and their roles, Processes for 
+arrangement and conduct of SAS-UP audit, audit scoring and report structure, 
+certification and provisional certification processes as well as SAS-UP costs
+- RSP Specifications – Common
+©COMPRION GmbH 2026, all rights reserved10
+
+
+--- page 11 ---
+FS.08 - SAS-SM Standard - Version 4.1 (July 2024)
+▪ FS.08 describes organisations and the operational sites eligible for auditing RSP and 
+RSM takes place. It is restricted to security issues related to: creation, RSP and RSM of 
+MNO profiles via SM-SR, SM-DS and SM-DP+
+FS.09 - SAS-SM Methodology - Version 9.0 (December 2023)
+▪ FS.09 covers: SAS-SM participating stakeholders and their roles, the processes for 
+arranging and conducting SAS-SM audits, audit scoring and report structure, 
+certification and provisional certification processes as well as the costs of SAS-SM
+FS.18 - SAS Consolidated Security Requirements - Version 11.1 (September 2024)
+▪ FS.18 is intended to help auditees to understand how to interpret and how to apply 
+GSMA SAS standards operationally 
+    - RSP Specifications – Common
+©COMPRION GmbH 2026, all rights reserved11
+
+
+--- page 12 ---
+▪ User or UI are unavailable in IoT scenarios
+▪ IoT devices have limited bandwidth
+▪ LPA is split into two components:
+- eSIM IoT Remote Manager (eIM) to act as a user 
+proxy
+- IoT Profile Assistant (IPA) for local profile 
+management operations such as profile 
+download, discovery service, conveying eIM 
+operations etc.:
+- IPA on eUICC
+- IPA on device
+- eSIM IoT – Purpose
+©COMPRION GmbH 2026, all rights reserved12
+
+
+--- page 13 ---
+    - eSIM IoT – eSIM Functional Architecture 
+©COMPRION GmbH 2026, all rights reserved13
+IPA in the IoT Device (IPAd)
+
+
+--- page 14 ---
+- eSIM IoT – eSIM Functional Architecture
+©COMPRION GmbH 2026, all rights reserved14
+IPA in the eUICC (IPAe)
+
+
+--- page 15 ---
+SGP.31 – eSIM IoT Architecture and Requirement Specification - Version 1.3 (May 2026)
+▪ SGP.31 defines architecture and requirement for remote provisioning of eUICCs in network 
+constrained or User Interface (UI) constrained IoT devices
+SGP.32 – eSIM IoT Technical Specification - Version 1.3 (May 2026)
+▪ SGP.32 provides the technical definitions for GSMA‘s eSIM IoT Architecture and Requirements 
+introduced in SGP.31
+    - eSIM IoT Specification 
+©COMPRION GmbH 2026, all rights reserved15
+
+
+--- page 16 ---
+SGP.33-1 –  eSIM IoT Test Specification for the eUICC – Version 1.2 (January 2025)
+▪ SGP.33-1 is a test plan providing a set of test cases to be used for testing the 
+implementations of the eUICC as defined in SGP.32/SGP.31 version 1
+SGP.33-2 –  IPA Test Specification – Version 1.2 (January 2025)
+▪ SGP.33-2 is a Test Plan providing a set of test cases to be used for testing the 
+implementations of the IPA as defined in SGP.32/SGP.31 version 1
+SGP.33-3 –  eUICC IoT Manager Test Specification – Version 1.2 (January 2025)
+▪ SGP.33-3 is a Test Plan providing a set of test cases to be used for testing the 
+implementations of the eIM as defined in SGP.32/SGP.31 version 1
+    - eSIM IoT Specification 
+©COMPRION GmbH 2026, all rights reserved16
+
+
+--- page 17 ---
+TS.64 – FWA Devices Architecture and Requirements - Version 4.0 (March 2026)
+▪ TS. 64 specifies a minimum set of requirements for FWA Devices for Radio/RRC/NAS, use of 
+multiple APNs for differentiating the various services, Quality of Service, Voice Service, 
+Networking Features, Wi-Fi, IDU/ODU Interworking and Resilience, Device Management and 
+Security
+TS.68 – FWA Devices Architecture and Requirements Test Book - Version 1.0 (October 2025)
+▪ TS. 68 provides test cases for Voice services, Networking features, IDU-ODU Interworking 
+and Resilience, Device Management, Hardware, Safety, EMC and Environment operating 
+conditions and Stability
+    - Fixed Wireless Access Specification 
+©COMPRION GmbH 2026, all rights reserved17
+
+
+--- page 18 ---
+TCA Standardization
+▪ About TCA
+▪ eUICC Profile Package 
+Interoperable Format 
+- Technical Specification
+- Test Specification
+▪ eUICC Certification
+
+
+--- page 19 ---
+▪ TCA is the global, non-profit industry association which simplifies aspects of 
+hardware-based device security to drive the creation, deployment and management of 
+secure mobile services
+▪ TCA members represent 90% of the global SIM card market
+- As such, the TCA’s membership is responsible for delivering the most widely 
+distributed secure application delivery platform in the world (UICC/SIM/USIM)
+▪ TCA aims to facilitate and accelerate delivery of secure mobile applications globally 
+▪ The organisation promotes the essential role of a dedicated tamper resistant 
+hardware module in delivering secure mobile applications and services across all 
+devices that can access wireless networks
+- About
+©COMPRION GmbH 2026, all rights reserved19
+
+
+--- page 20 ---
+eUICC Profile Package: Interoperable Format Technical Specification - Version 3.4.1  (May 
+2025)
+▪ Technical specification of a standard format to be used for the loading and installation 
+of an interoperable Profile Package in any compliant eUICC
+- Specifies the structure and coding required to build, remotely load and install a 
+Profile in an eUICC
+▪ Based on the TCA document: eUICC Profile Package: Interoperability Functional 
+Requirements
+▪ Current GSMA M2M, Consumer Device (V2 & V3) and IoT Device Technical Specifications 
+reference eUICC Profile Package version 2.1 or later
+ - Specifications
+©COMPRION GmbH 2026, all rights reserved20
+
+
+--- page 21 ---
+eUICC Profile Package: Interoperable Format Test Specification - Version 3.4 (February 
+2026)  
+▪ Test specification for the interoperable eUICC Profile
+- Objective is to test if a profile is correctly interpreted and correctly loaded on an 
+eUICC
+▪ Applicable to eUICCs based on 
+- M2M: SGP.02 
+- Consumer Device: SGP.22 V2.x & SGP.22 V3.x 
+- IoT Architecture: SGP.32
+ - Specifications
+©COMPRION GmbH 2026, all rights reserved21
+
+
+--- page 22 ---
+▪ TCA eUICC Profile Package Certification is included under GlobalPlatform Functional 
+Certification Qualification Program
+- TCA Test Specification v2.3.1 (September 2020)
+- eUICC M2M Profile Package
+- TCA Test Specification v3.3.1.2  (February 2025) 
+- eUICC Consumer Device V2.x Profile Package
+- eUICC Consumer Device V3.x Profile Package
+- eUICC IoT Profile Package 
+ - eUICC Certification 
+©COMPRION GmbH 2026, all rights reserved22
+
+
+--- page 23 ---
+Q&A GSMA and TCA Standardization 
+Please feel free to raise any standardization related question
+
+--- page 24 ---
+APN Constrained Access Point Name
+CoAP Constrained Application Protocol
+eIM eSIM IoT Remote Manager 
+EMC Electromagnetic Compatibility 
+ePM eUICC Profile Manager
+eSIM Embedded Subscriber Identity Module
+eUICC Embedded Universal Integrated Circuit Card 
+FS Prefix identifier for official documents belonging to GSMA Fraud and Security Group
+FWA Fixed Wireless Access
+GSMA Global System for Mobile Communication Association 
+HTTPS Hypertext Transfer Protocol Secure
+IDU InDoor Unit
+Glossary I 
+©COMPRION GmbH 2026, all rights reserved24
+
+
+--- page 25 ---
+Glossary II 
+©COMPRION GmbH 2026, all rights reserved25
+IoT Internet of Things
+IPA IoT Profile Assistant
+IPAd IPA on Device
+IPAe IPA on eUICC
+ISD-P Issuer Security Domain – Profile 
+ISD-R Issuer Security Domain – Root 
+LPA Local Profile Assistant 
+LPAd LPA on Device
+LPAe LPA on eUICC
+LwM2M Lightweight Machine-to-Machine
+M2M Machine to Machine 
+MEP  Multiple Enabled Profiles
+
+--- page 26 ---
+Glossary III 
+©COMPRION GmbH 2026, all rights reserved26
+MNO Mobile Network Operator
+MNO-SD Mobile Network Operator – Security Domain
+MQTT Message Queuing Telemetry Transport 
+NAS Non-Access Stratum
+NIST  National Institute of Standards and Technology
+ODU OutDoor Unit
+PKI  Public Key Infrastructure
+PRD  Permanent Reference Document
+RPM  Remote Profile Management 
+RRC Radio Resource Control
+RSM  Remote SIM Management
+RSP Remote SIM Provisioning 
+
+--- page 27 ---
+Glossary IV 
+©COMPRION GmbH 2026, all rights reserved27
+SAS-SM Security Accreditation Scheme – Subscription Management 
+SAS-UP Security Accreditation Scheme - UICC Production
+SGP  SIM Group Prefix, prefix identifier for GSMA SIM group documents
+SGP.nn Prefix identifier for official documents belonging to GSMA SIM Group
+SIM Subscriber Identity Module
+SM-DS Subscription Manager - Discovery Service 
+SM-DP Subscription Manager – Data Preparation
+SM-DP+ Subscription Manager – Data Preparation plus
+SM-SR Subscription Manager-Secure Routing 
+SP Sensitive Process
+TCA Trusted Connectivity Alliance 
+UI User Interface
+
+--- page 28 ---
+Glossary V 
+©COMPRION GmbH 2026, all rights reserved28
+UICC Universal Integrated Circuit Card 
+USIM Universal Subscriber Identity Module
+Wi-Fi Wireless Fidelity

@@ -1,0 +1,193 @@
+
+--- page 1 ---
+eSIM Tracer
+APDU Tracing and Interpretation for non-removable UICCs
+
+--- page 2 ---
+eSIM Tracer – Principle
+2
+Device
+Application 
+Processor
+(e)UICC
+Operating System
+UICCInterfaces
+…
+Cellular Baseband
+Processor
+Cellular RF
+Transceiver
+WLAN
+MCU
+Bluetooth
+ROM RAM
+MCU
+ROM RAM
+DSP
+CPU
+ROM RAM
+Radio Tx-Rx
+Power
+Supply
+CPU
+ROM RAM
+Radio Tx-Rx
+…
+eSIM Tracer
+Monitoring
+Tool
+Interface
+APDU Tracing
+Adaptor
+©COMPRION GmbH 2026, all rights reserved
+
+--- page 3 ---
+▪ The eSIM Tracer visualizes the communication between a cellular module and a 
+soldered or integrated SIM
+- Application Protocol Data Unit (APDU) Commands 
+- Commands are decoded, translated and analysed
+- Trace files can be generated from live-monitoring
+- The eSIM Tracer allows to re-analyze recorded data
+eSIM Tracer – Introduction
+©COMPRION GmbH 2026, all rights reserved3
+Device/Module 
+/Chipset
+ eSIM Tracer
+Trace Files
+
+
+--- page 4 ---
+?
+▪ The APDU Tracing Adaptor enables live monitoring of the APDU traffic
+▪ The APDU Tracing Adaptor is providing a HTTPS Server with Web API to make 
+proprietary device/module/chipset data readable with the eSIM Tracer 
+▪ The APDU Tracing Adaptor is a device/module/chipset-specific service, which in 
+general is implemented in cooperation with the manufacturer
+COMPRION APDU Tracing Adaptor – Introduction
+©COMPRION GmbH 2026, all rights reserved4
+Device/Module 
+/Chipset
+ eSIM Tracer
+APDU  Tracing 
+Adaptor
+HTTP Server
+with Web APIs
+proprietary
+data
+
+
+--- page 5 ---
+▪ COMPRION APDU Tracing Adaptor – Monitoring allows to visualize the communication 
+between a device and a physical UICC/USIM or eSIM if the device has a card slot
+COMPRION APDU Tracing Adapter - Monitoring
+©COMPRION GmbH 2026, all rights reserved5
+(e)UICC
+ Device
+Monitoring 
+Equipment
+APDU Tracing 
+Adaptor
+Monitoring
+eSIM Tracer
+A blue and white 
+document with a 
+arrow pointing to the 
+right
+AI-generated content
+may be incorrect.
+Application Note
+Application Note
+
+--- page 6 ---
+▪ A COMPRION APDU Tracing Adaptor – MediaTek is available
+▪ Please check the Application Note for setup, configuration and operation method  
+COMPRION APDU Tracing Adapter – MediaTek
+©COMPRION GmbH 2026, all rights reserved6
+Device/Module 
+/Chipset
+ eSIM Tracer
+APDU Tracing 
+Adaptor
+MediaTek
+A blue and white 
+document with a 
+arrow pointing to the 
+right
+AI-generated content
+may be incorrect.
+Application Note
+Application Note
+
+--- page 7 ---
+▪ A COMPRION APDU Tracing Adaptor – Qualcomm® is available
+▪ Please check the Application Note for setup, configuration and operation method  
+COMPRION APDU Tracing Adapter – Qualcomm®
+©COMPRION GmbH 2026, all rights reserved7
+Device/Module 
+/Chipset
+ eSIM Tracer
+APDU Tracing 
+Adaptor
+Qualcomm
+A blue and white 
+document with a 
+arrow pointing to the 
+right
+AI-generated content
+may be incorrect.
+Application Note
+Application Note
+
+--- page 8 ---
+Device/Module 
+/Chipset
+ eSIM Tracer
+APDU Tracing 
+Adaptor
+Samsung
+▪ A COMPRION APDU Tracing Adaptor – Samsung® is available
+▪ Please check the Application Note for setup, configuration and operation method  
+COMPRION APDU Tracing Adapter – Samsung
+©COMPRION GmbH 2026, all rights reserved8
+A blue and white 
+document with a 
+arrow pointing to the 
+right
+AI-generated content
+may be incorrect.
+Application Note
+Application Note
+
+--- page 9 ---
+eSIM Tracer – GUI
+©COMPRION GmbH 2026, all rights reserved9
+Info View
+
+
+--- page 10 ---
+eSIM Tracer: Demo (movie)
+©COMPRION GmbH 2026, all rights reserved10
+Film reel
+Setup
+Film reel
+APDU Tracing
+
+
+--- page 11 ---
+eSIM Tracer
+Please feel free to ask us eSIM Tracer related questions 
+
+--- page 12 ---
+APDU Application Protocol Data Unit 
+API Application Programming Interface
+CPU Central Processing Unit
+DSP Digital Signal Processing
+eSIM embedded Subscriber Identity Module 
+HTTPS Hypertext Transfer Protocol Secure
+MCU Microcontroller Unit 
+RAM Random Access Memory
+ROM Read-Only Memory
+SIM Subscriber Identity Module
+ 
+Glossary 
+©COMPRION GmbH 2026, all rights reserved12

@@ -1,0 +1,181 @@
+{
+  "title": "Secure Channel Protocols & Java Card",
+  "source": "GlobalPlatform Card Specification · Amendment D (SCP03) · Amendment F (SCP11) · TCA PI V3.4.1 eUICC-Mandatory-services · GSMA SGP.22",
+  "safety": "Workbench decodes/inspects only. Live SCP key probing and CAP load/delete stay in der/third_party/sim_reader gp (experimental). Never paste production keys into the UI.",
+  "protocols": [
+    {
+      "id": "SCP01",
+      "name": "SCP01",
+      "scp_id": "01",
+      "crypto": "3DES (legacy)",
+      "status": "obsolete",
+      "euicc_role": "Rare on modern eUICC; replaced by SCP02/SCP03",
+      "init_update_notes": "Historical; not expected on GSMA consumer/IoT eUICC ISD"
+    },
+    {
+      "id": "SCP02-03-note",
+      "name": "SCP04–10",
+      "scp_id": "—",
+      "crypto": "n/a",
+      "status": "not defined",
+      "euicc_role": "GlobalPlatform does not define SCP04–SCP10; next family is SCP11 (ECKA)."
+    },
+    {
+      "id": "SCP02",
+      "name": "SCP02",
+      "scp_id": "02",
+      "crypto": "3DES + Retail MAC (ISO 9797-1 Alg 3)",
+      "status": "common",
+      "euicc_role": "Classic GP secure channel to Issuer SD / Card Manager for applet mgmt",
+      "i_param_hints": ["i=15 / i=55 common C-MAC modes"],
+      "tooling": "der/third_party/sim_reader gp (probe/list)"
+    },
+    {
+      "id": "SCP03",
+      "name": "SCP03",
+      "scp_id": "03",
+      "crypto": "AES-CMAC + GP SCP03 KDF (S8 / S16)",
+      "status": "common / preferred",
+      "euicc_role": "AES secure channel for SD registry; S16Mode PI service when 16-byte challenges required",
+      "related_pi_services": ["S16Mode"],
+      "tooling": "der/third_party/sim_reader gp (auto-detect from INITIALIZE UPDATE)"
+    },
+    {
+      "id": "SCP11a",
+      "name": "SCP11a",
+      "scp_id": "11",
+      "variant": "a",
+      "crypto": "ECKA (Elliptic Curve Key Agreement) + AES",
+      "status": "eUICC / RSP relevant",
+      "euicc_role": "Certificate-based secure channel (often SD-related personalization / OTA)",
+      "related_pi_services": []
+    },
+    {
+      "id": "SCP11b",
+      "name": "SCP11b",
+      "scp_id": "11",
+      "variant": "b",
+      "crypto": "ECKA with mutual authentication variants",
+      "status": "eUICC / RSP relevant",
+      "euicc_role": "Alternate SCP11 mode used by some platforms"
+    },
+    {
+      "id": "SCP11c",
+      "name": "SCP11c",
+      "scp_id": "11",
+      "variant": "c",
+      "crypto": "ECKA + authorization mechanism",
+      "status": "PI service flags",
+      "euicc_role": "PI eUICC-Mandatory-services: scp11ac / scp11cAuth",
+      "related_pi_services": ["SCP11ac", "SCP11cAuth"]
+    }
+  ],
+  "pi_services": [
+    {
+      "id": "JavaCard",
+      "asn1": "javacard",
+      "tag_hint": 11,
+      "description": "eUICC supports Java Card runtime (CAP load / applets beyond fixed NAAs)",
+      "implies": ["PE can include Application / SecurityDomain load packages"]
+    },
+    {
+      "id": "Multos",
+      "asn1": "multos",
+      "tag_hint": 12,
+      "description": "MULTOS runtime alternative to Java Card"
+    },
+    {
+      "id": "Contactless",
+      "asn1": "contactless",
+      "description": "Contactless interface / CLF related capability"
+    },
+    {
+      "id": "SCP11ac",
+      "asn1": "scp11ac",
+      "tag_hint": 26,
+      "description": "SCP11a/c style authenticated channel capability advertised as mandatory service"
+    },
+    {
+      "id": "SCP11cAuth",
+      "asn1": "scp11cAuth",
+      "tag_hint": 27,
+      "description": "SCP11c authorization mechanism"
+    },
+    {
+      "id": "S16Mode",
+      "asn1": "s16Mode",
+      "description": "SCP03 S16 (16-byte host/card challenge / MAC truncation mode)"
+    }
+  ],
+  "gp_commands": [
+    {
+      "ins": "50",
+      "name": "INITIALIZE UPDATE",
+      "apdu_template": "8050{KVN}00{Lc}{HostChallenge}",
+      "description": "Begin SCP; response encodes key-diversification data + scp_id"
+    },
+    {
+      "ins": "82",
+      "name": "EXTERNAL AUTHENTICATE",
+      "apdu_template": "8082{SecLevel}00{Lc}{HostCryptogram[+MAC]}",
+      "description": "Complete SCP after INIT UPDATE (requires session keys)"
+    },
+    {
+      "ins": "F2",
+      "name": "GET STATUS",
+      "apdu_template": "80F2{P1}{P2}{Lc}{Data}",
+      "description": "List ISD / apps / packages / EFs in GP registry"
+    },
+    {
+      "ins": "E4",
+      "name": "DELETE",
+      "description": "Delete applet/package/key (destructive — not exposed by workbench live API)"
+    },
+    {
+      "ins": "E6",
+      "name": "INSTALL",
+      "description": "Install for load / install / make selectable"
+    },
+    {
+      "ins": "E8",
+      "name": "LOAD",
+      "description": "Load CAP blocks"
+    },
+    {
+      "ins": "D8",
+      "name": "PUT KEY",
+      "description": "Replace keyset (dangerous)"
+    },
+    {
+      "ins": "E2",
+      "name": "STORE DATA",
+      "description": "Also used by ES10x to ISD-R; GP personalization STORE DATA on SD"
+    }
+  ],
+  "common_aids": {
+    "GP ISD (classic)": "A000000003000000",
+    "GP ISD (UICC/JavaCard common)": "A000000151000000",
+    "ISD-R (GSMA)": "A0000005591010FFFFFFFF8900000100",
+    "SSD / Card Content Management package (example)": "A0000001515350"
+  },
+  "key_types": {
+    "80": "DES",
+    "81": "Triple-DES (16-byte)",
+    "82": "Triple-DES (24-byte)",
+    "88": "AES",
+    "85": "RSA public (varies by profile)",
+    "A0": "HMAC / extended (vendor)"
+  },
+  "check_rules": [
+    "If JavaCard service is false, CAP/Application PEs beyond fixed NAAs are unexpected.",
+    "SCP11ac / SCP11cAuth true implies eUICC advertises SCP11 capability in header.",
+    "S16Mode true implies SCP03 S16 host-challenge length 16.",
+    "PE-SecurityDomain KeyType 0x80/0x81/0x82 → expect SCP02-style 3DES keyset; 0x88 → SCP03 AES.",
+    "InstanceAID A000000151000000 is typical ISD / Card Manager in profile packages."
+  ],
+  "tooling": {
+    "sim_reader_gp": "cd der/third_party/sim_reader && go run . gp --help",
+    "docs": "der/third_party/sim_reader/docs/GLOBALPLATFORM.md",
+    "workbench_isdr": "Lab → ISD-R for ES10 (orthogonal to GP SCP on Card Manager ISD)"
+  }
+}

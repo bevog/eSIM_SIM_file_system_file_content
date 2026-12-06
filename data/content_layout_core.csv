@@ -70,6 +70,24 @@
 6F03,EF_Domain,ADF_ISIM,Home Network Domain Name,0,0,,,FQDN,,IMS domain,TS 31.103,
 6F07,EF_IST,ADF_ISIM,ISIM Service Table bits,0,0,14,,bitflags,1=available,ISIM services,TS 31.103,
 6FAD,EF_AD,ADF_ISIM,UE operation mode / admin,0,0,3,,structured,,Administrative Data (ISIM),TS 31.103,00 00 00
+6F09,EF_PCSCF,ADF_ISIM,P-CSCF address (IPv4/IPv6/FQDN),0,0,,,structured,see 31.103,P-CSCF Address,TS 31.103,
+6F05,EF_LI,ADF_USIM,Language 1 (ISO 639),0,0,2,,alpha,2-letter or FF,Preferred language,TS 31.102,65 6E
+6F05,EF_LI,ADF_USIM,Language 2..n,2,0,,,alpha,pairs,Additional languages,TS 31.102,FF FF
+6F28,EF_GID1,ADF_USIM,Group Identifier level 1,0,0,,,hex,operator defined,GID1,TS 31.102,FF...
+6F29,EF_GID2,ADF_USIM,Group Identifier level 2,0,0,,,hex,operator defined,GID2,TS 31.102,FF...
+6F40,EF_MSISDN,ADF_USIM,Alpha identifier,0,0,,,alpha,,MSISDN alpha tag,TS 31.102,FF...
+6F40,EF_MSISDN,ADF_USIM,Length of BCD / TON-NPI / Dialling number,,,,,structured,ADN-like,MSISDN dialling number,TS 31.102,
+6FC5,EF_PNN,ADF_USIM,Full / Short network name IEIs,0,0,,,BER-TLV,TS 24.008,PLMN Network Name record,TS 31.102,
+6FC6,EF_OPL,ADF_USIM,Location Area Identifier + PNN record id,0,0,8,,BCD+hex,,Operator PLMN List entry,TS 31.102,FF...
+6FD9,EF_EHPLMN,ADF_USIM,Equivalent HPLMN codes (3 bytes each),0,0,,,BCD,MCC+MNC,Equivalent Home PLMN,TS 31.102,FF FF FF
+6F4C,EF_MBI,ADF_USIM,Mailbox Identifier record,0,0,,,structured,,Mailbox Identifier,TS 31.102,
+6F4F,EF_CCP2,ADF_USIM,Capability Configuration Parameters 2,0,0,,,structured,see 31.102,CCP2,TS 31.102,
+6FE8,EF_NASCONFIG,ADF_USIM,NAS configuration parameters,0,0,,,structured,see 31.102,NAS Configuration,TS 31.102,
+6F80,EF_ICI,ADF_USIM,Incoming Call Information record,0,0,,,structured,,ICI,TS 31.102,
+6F81,EF_OCI,ADF_USIM,Outgoing Call Information record,0,0,,,structured,,OCI,TS 31.102,
+2F00,EF_DIR,3F00,Application label (tag 50) length/value,,,,,BER-TLV,UTF-8/ISO,Optional label after AID,TS 102 221,50 04 55 53 49 4D
+6F06,EF_ARR,ADF_USIM,ARR record compact security attributes,0,0,,,BER-TLV,AM_DO / SC_DO,USIM access rule record,TS 102 221 / 31.102,80 01 01 ...
+4F20,EF_NSI,DF_SAIP,SUPI / SUCI related identity info,0,0,,,structured,see SGP/TS.48,Network Specific Identifier,TS 31.102 / TS.48,
 FCP,FCP_Tags,—,Tag 82 fileDescriptor,,,2–4,,DO,ETSI 102 222,"File descriptor (structure, shareable, record info)",TS 102 221/222,42 21 00 xx
 FCP,FCP_Tags,—,Tag 83 fileID,,,2,,hex,FID,File Identifier,TS 102 221,6F 07
 FCP,FCP_Tags,—,Tag 84 dfName (AID),,,5–16,,AID,ADF only,Application Identifier,TS 102 221,A0 00 00 00 87 ...
