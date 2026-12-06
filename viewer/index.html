@@ -28,8 +28,11 @@
       <div class="rib-group">
         <div class="rib-label">Package</div>
         <div class="rib-btns">
-          <button type="button" class="rib" id="btn-open-hint">Open</button>
+          <button type="button" class="rib" id="btn-open">Open</button>
+          <button type="button" class="rib" id="btn-sample">Load Sample</button>
           <button type="button" class="rib" id="btn-export-json">Export JSON</button>
+          <button type="button" class="rib" id="btn-export-csv">Export CSV</button>
+          <input type="file" id="file-open" accept=".der,.bin,.upp,.json,application/json" hidden />
         </div>
       </div>
       <div class="rib-group">
@@ -40,6 +43,7 @@
           <button type="button" class="rib" data-view="apps">Applications</button>
           <button type="button" class="rib" data-view="validate">Validation</button>
           <button type="button" class="rib" data-view="personalize">Personalization</button>
+          <button type="button" class="rib" data-view="package">Opened Package</button>
         </div>
       </div>
       <div class="rib-group">
@@ -47,6 +51,8 @@
         <div class="rib-btns">
           <button type="button" class="rib" data-view="compare">Compare</button>
           <button type="button" class="rib" data-view="apdu">APDU Trace</button>
+          <button type="button" class="rib" data-view="arr">ARR Browser</button>
+          <button type="button" class="rib" data-view="coverage">TS.48 Coverage</button>
           <button type="button" class="rib" data-view="ts48">TS.48</button>
           <button type="button" class="rib" data-view="specs">Spec Status</button>
         </div>
@@ -186,6 +192,33 @@
         </main>
       </section>
 
+      <!-- Opened Package -->
+      <section class="view" data-view-panel="package" hidden>
+        <aside class="side">
+          <div class="side-head">Profile Elements <span class="hint" id="pkg-count"></span></div>
+          <input type="search" id="pkg-q" class="search" placeholder="Filter PE name…" />
+          <ul id="pkg-list" class="list"></ul>
+        </aside>
+        <main class="main">
+          <div id="pkg-empty" class="placeholder">Open a DER/JSON profile package (Package → Open or Load Sample) to inspect PE values from the merged converter.</div>
+          <div id="pkg-detail" hidden>
+            <div class="detail-top">
+              <div>
+                <h2 id="pkg-title">Opened package</h2>
+                <p class="meta" id="pkg-meta"></p>
+              </div>
+              <div class="badges" id="pkg-badges"></div>
+            </div>
+            <div class="stats" id="pkg-summary"></div>
+            <div class="tabs">
+              <button type="button" class="tab active" data-pkg-tab="value">Value</button>
+              <button type="button" class="tab" data-pkg-tab="hex">Raw hex</button>
+            </div>
+            <pre id="pkg-body" class="details-body tall"></pre>
+          </div>
+        </main>
+      </section>
+
       <!-- APDU Trace -->
       <section class="view" data-view-panel="apdu" hidden>
         <main class="main apdu-main">
@@ -197,6 +230,13 @@
             <input type="search" id="apdu-q" class="search inline" placeholder="Filter command / path…" />
             <label class="check"><input type="checkbox" id="apdu-errors" /> Errors only</label>
           </div>
+          <div class="decode-bar">
+            <label class="field grow">Decode APDU
+              <input type="text" id="apdu-decode-input" class="search" placeholder="e.g. 00A40004023F00 or 00A4040C0CA0000000871002FF49FF0589" />
+            </label>
+            <button type="button" class="rib" id="apdu-decode-btn">Decode</button>
+          </div>
+          <pre id="apdu-decode-out" class="details-body decode-out" hidden></pre>
           <div class="apdu-split">
             <div class="table-wrap grow">
               <table class="grid" id="apdu-table">
@@ -209,6 +249,45 @@
               <pre id="apdu-info" class="details-body">Select a row…</pre>
             </aside>
           </div>
+        </main>
+      </section>
+
+      <!-- ARR Browser -->
+      <section class="view" data-view-panel="arr" hidden>
+        <aside class="side">
+          <div class="side-head">Access Rules</div>
+          <label class="field">Family
+            <select id="arr-family"><option>Full</option><option>IoT Minimal</option></select>
+          </label>
+          <input type="search" id="arr-q" class="search" placeholder="Filter rule # / AC…" />
+          <ul id="arr-list" class="list"></ul>
+        </aside>
+        <main class="main">
+          <div id="arr-empty" class="placeholder">Select an ARR rule to inspect AM/SC hex and files that reference it.</div>
+          <div id="arr-detail" hidden>
+            <h2 id="arr-title"></h2>
+            <p class="meta" id="arr-meta"></p>
+            <dl class="kv" id="arr-kv"></dl>
+            <h3 class="mt">Record hex</h3>
+            <pre id="arr-hex" class="details-body"></pre>
+            <h3 class="mt">Files using this rule</h3>
+            <div class="table-wrap"><table class="grid" id="arr-files"><thead><tr><th>FID</th><th>Name</th><th>Path</th><th>PE</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </main>
+      </section>
+
+      <!-- TS.48 Coverage -->
+      <section class="view" data-view-panel="coverage" hidden>
+        <main class="main solo">
+          <h2>Catalog ↔ TS.48 Coverage</h2>
+          <p class="soft">Which GTP critical files from the TS.48 reference appear in the PI Annex A catalog.</p>
+          <div class="stats" id="cov-stats"></div>
+          <div class="toolbar">
+            <label class="check"><input type="checkbox" id="cov-missing" /> Missing only</label>
+            <input type="search" id="cov-q" class="search inline" placeholder="Filter name / FID…" />
+            <button type="button" class="rib" id="cov-refresh">Refresh</button>
+          </div>
+          <div class="table-wrap"><table class="grid" id="cov-table"><thead><tr><th>Status</th><th>TS.48 name</th><th>FID</th><th>Structure</th><th>Catalog hits</th><th>Paths</th></tr></thead><tbody></tbody></table></div>
         </main>
       </section>
 

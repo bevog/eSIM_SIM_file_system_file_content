@@ -9,6 +9,28 @@
     selectedApdu: null,
     fsTab: "attrs",
     vars: {},
+    package: null,
+    selectedPkgPe: null,
+    pkgTab: "value",
+    selectedArr: null,
+    coverage: null,
+    apiOk: false,
+    selectedPkgIndex: null,
+  };
+
+  const INS_MAP = {
+    A4: "SELECT",
+    B0: "READ BINARY",
+    B2: "READ RECORD",
+    D6: "UPDATE BINARY",
+    DC: "UPDATE RECORD",
+    "20": "VERIFY",
+    "88": "AUTHENTICATE",
+    "84": "GET CHALLENGE",
+    C0: "GET RESPONSE",
+    "70": "MANAGE CHANNEL",
+    CA: "GET DATA",
+    F2: "STATUS",
   };
 
   const $ = (id) => document.getElementById(id);
@@ -62,13 +84,17 @@
       apps: renderApps,
       validate: renderValidation,
       personalize: renderPersonalize,
+      package: renderPackage,
       compare: renderCompare,
       apdu: renderApdu,
+      arr: renderArr,
+      coverage: renderCoverage,
       ts48: renderTs48,
       specs: renderSpecs,
     };
     renderers[view]?.();
-    setStatus(`View: ${view}`, `${state.data?.file_count || 0} files · PI V3.4.1`);
+    const pkg = state.package ? ` · package ${state.package.summary?.iccid || state.package.source || "open"}` : "";
+    setStatus(`View: ${view}${pkg}`, `${state.data?.file_count || 0} files · PI V3.4.1`);
   }
 
   function renderKv(el, file, fields) {
@@ -279,6 +305,23 @@
     renderKv($("fs-attrs"), file, ATTR);
     renderKv($("fs-access"), file, ACCESS);
     renderKv($("fs-source"), file, SOURCE);
+    const arrNo = file.Access_Rule_No;
+    if (arrNo) {
+      const dd = Array.from($("fs-access").querySelectorAll("dt")).find((el) => el.textContent === "ARR #");
+      if (dd && dd.nextElementSibling) {
+        const link = document.createElement("button");
+        link.type = "button";
+        link.className = "rib";
+        link.style.marginTop = "0.35rem";
+        link.textContent = `Open ARR #${arrNo}`;
+        link.addEventListener("click", () => {
+          state.selectedArr = `${file.Profile_Family}|${arrNo}`;
+          $("arr-family").value = file.Profile_Family;
+          setView("arr");
+        });
+        dd.nextElementSibling.after(link);
+      }
+    }
 
     const layouts = layoutsFor(file);
     if (!layouts.length) {
@@ -498,7 +541,215 @@
     setStatus(`Compare: ${rows.length} rows`, "Full vs IoT Minimal");
   }
 
+  /* ---------- Opened Package ---------- */
+  function acceptPackage(pkg, label) {
+    state.package = pkg;
+    state.selectedPkgPe = pkg.elements?.[0]?.name || null;
+    $("status-pill").textContent = label || pkg.summary?.profileType || "Package";
+    setView("package");
+    setStatus(`Opened ${label || pkg.source || "package"} · ${pkg.elementCount || pkg.elements?.length || 0} PEs`);
+  }
+
+  function renderPackage() {
+    const pkg = state.package;
+    if (!pkg) {
+      $("pkg-empty").hidden = false;
+      $("pkg-detail").hidden = true;
+      $("pkg-list").innerHTML = "";
+      $("pkg-count").textContent = "";
+      return;
+    }
+    const q = ($("pkg-q").value || "").toLowerCase();
+    const els = (pkg.elements || []).filter((e) => !q || String(e.name || "").toLowerCase().includes(q));
+    $("pkg-count").textContent = `${els.length}/${pkg.elements?.length || 0}`;
+    $("pkg-list").innerHTML = els
+      .map((e) => {
+        const active = state.selectedPkgPe === e.name && String(e.index) === String(state.selectedPkgIndex || e.index) ? "active" : state.selectedPkgPe === e.name ? "active" : "";
+        return `<li><button type="button" class="${active}" data-idx="${e.index}" data-name="${esc(e.name)}">
+          <span class="pe-name">${esc(e.name)}</span>
+          <span class="pe-meta">#${e.index} · tag ${e.tag}</span>
+        </button></li>`;
+      })
+      .join("");
+    $("pkg-list").querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedPkgPe = btn.dataset.name;
+        state.selectedPkgIndex = Number(btn.dataset.idx);
+        showPackagePe();
+        renderPackage();
+      });
+    });
+    showPackagePe();
+  }
+
+  function showPackagePe() {
+    const pkg = state.package;
+    if (!pkg) return;
+    $("pkg-empty").hidden = true;
+    $("pkg-detail").hidden = false;
+    const sum = pkg.summary || {};
+    $("pkg-title").textContent = sum.profileType || pkg.source || "Opened package";
+    $("pkg-meta").textContent = [
+      sum.iccid ? `ICCID ${sum.iccid}` : null,
+      sum.imsi ? `IMSI ${sum.imsi}` : null,
+      sum.version ? `v${sum.version.major}.${sum.version.minor}` : null,
+      `${pkg.elementCount || pkg.elements?.length || 0} elements`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const flags = [
+      sum.hasUSIM && "USIM",
+      sum.hasISIM && "ISIM",
+      sum.hasCSIM && "CSIM",
+    ].filter(Boolean);
+    $("pkg-badges").innerHTML = flags.map((f) => `<span class="badge yes">${esc(f)}</span>`).join("");
+    $("pkg-summary").innerHTML = [
+      sum.iccid && `<div class="stat">ICCID <b>${esc(sum.iccid)}</b></div>`,
+      sum.imsi && `<div class="stat">IMSI <b>${esc(sum.imsi)}</b></div>`,
+      sum.usimAid && `<div class="stat">USIM AID <b>${esc(sum.usimAid)}</b></div>`,
+      sum.isimAid && `<div class="stat">ISIM AID <b>${esc(sum.isimAid)}</b></div>`,
+    ]
+      .filter(Boolean)
+      .join("");
+    const el =
+      (pkg.elements || []).find((e) => e.index === state.selectedPkgIndex) ||
+      (pkg.elements || []).find((e) => e.name === state.selectedPkgPe);
+    document.querySelectorAll("[data-pkg-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.pkgTab === state.pkgTab);
+    });
+    if (!el) {
+      $("pkg-body").textContent = "Select a PE…";
+      return;
+    }
+    if (state.pkgTab === "hex") {
+      $("pkg-body").textContent = el.rawHex || "(no raw hex)";
+    } else {
+      $("pkg-body").textContent = JSON.stringify(el.value, null, 2);
+    }
+  }
+
   /* ---------- APDU ---------- */
+  function localDecodeApdu(hexStr) {
+    const clean = String(hexStr || "").replace(/[^0-9A-Fa-f]/g, "");
+    if (clean.length < 8 || clean.length % 2) throw new Error("need even hex, at least CLA INS P1 P2");
+    const bytes = clean.match(/.{2}/g).map((x) => x.toUpperCase());
+    const [cla, ins, p1, p2] = bytes;
+    let data = [];
+    let le = null;
+    if (bytes.length === 4) {
+      /* case 1 */
+    } else if (bytes.length === 5) {
+      le = parseInt(bytes[4], 16);
+    } else {
+      const lc = parseInt(bytes[4], 16);
+      data = bytes.slice(5, 5 + lc);
+      const rest = bytes.slice(5 + lc);
+      if (rest.length === 1) le = parseInt(rest[0], 16);
+      else if (rest.length > 1) data = bytes.slice(5);
+    }
+    const name = INS_MAP[ins] || `INS_${ins}`;
+    const notes = [];
+    const catalog_hits = [];
+    let fid = null;
+    let aid = null;
+    let application = null;
+    if (ins === "A4") {
+      if (data.length === 2) {
+        fid = data.join("");
+        notes.push(`SELECT by FID ${fid}`);
+        for (const f of state.data?.files || []) {
+          const fFid = String(f.FID || "").split("-")[0].toUpperCase();
+          if (fFid === fid) {
+            catalog_hits.push({
+              File: f.File || f.File_Name,
+              File_Mapping: f.File_Mapping,
+              PE_Type: f.PE_Type,
+              Profile_Family: f.Profile_Family,
+              AC_Read: f.AC_Read,
+            });
+          }
+        }
+      } else if (data.length >= 5) {
+        aid = data.join("");
+        notes.push(`SELECT by AID (${data.length} bytes)`);
+        const apps = state.data?.ts48_reference?.applications || {};
+        for (const [app, meta] of Object.entries(apps)) {
+          const prefix = String(meta.aid || meta.aid_prefix || "")
+            .replace(/\s+/g, "")
+            .toUpperCase();
+          if (prefix && aid.startsWith(prefix)) {
+            notes.push(`Matches TS.48 application ${app}`);
+            application = app;
+          }
+        }
+      } else notes.push("SELECT (empty / MF path)");
+    } else if (ins === "B0") {
+      notes.push(`READ BINARY offset=${(parseInt(p1, 16) << 8) | parseInt(p2, 16)} le=${le}`);
+    } else if (ins === "B2") {
+      notes.push(`READ RECORD rec=${parseInt(p1, 16)} mode=${p2}`);
+    } else if (ins === "20") {
+      notes.push("VERIFY (PIN/CHV) — PIN bytes redacted");
+      data = data.map(() => "FF");
+    }
+    return {
+      cla,
+      ins,
+      p1,
+      p2,
+      name,
+      data_hex: data.join(""),
+      le,
+      fid,
+      aid,
+      application,
+      catalog_hits: catalog_hits.slice(0, 8),
+      notes,
+    };
+  }
+
+  function formatDecode(d) {
+    const lines = [
+      `${d.name}  CLA=${d.cla} INS=${d.ins} P1=${d.p1} P2=${d.p2}`,
+      d.data_hex ? `Data (${d.data_hex.length / 2} B): ${d.data_hex}` : "Data: (none)",
+      d.le != null ? `Le: ${d.le}` : null,
+      ...(d.notes || []),
+    ].filter(Boolean);
+    if (d.application) lines.push(`Application: ${d.application}`);
+    if (d.catalog_hits?.length) {
+      lines.push("Catalog hits:");
+      for (const h of d.catalog_hits) {
+        lines.push(`  [${h.Profile_Family}] ${h.File || ""} ${h.File_Mapping || ""} PE=${h.PE_Type || ""} R=${h.AC_Read || ""}`);
+      }
+    }
+    return lines.join("\n");
+  }
+
+  async function decodeApduInteractive() {
+    const hex = $("apdu-decode-input").value;
+    const out = $("apdu-decode-out");
+    try {
+      let decoded;
+      if (state.apiOk) {
+        const res = await fetch("/api/apdu/decode", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ hex }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || res.statusText);
+        decoded = body;
+      } else {
+        decoded = localDecodeApdu(hex);
+      }
+      out.hidden = false;
+      out.textContent = formatDecode(decoded);
+      setStatus(`Decoded ${decoded.name}`);
+    } catch (err) {
+      out.hidden = false;
+      out.textContent = `Decode error: ${err.message}`;
+    }
+  }
+
   function renderApdu() {
     const q = ($("apdu-q").value || "").toLowerCase();
     const errOnly = $("apdu-errors").checked;
@@ -521,6 +772,7 @@
         state.selectedApdu = Number(tr.dataset.n);
         const row = (state.data.apdu_sample || []).find((x) => x.n === state.selectedApdu);
         showApduInfo(row);
+        if (row?.command_hex) $("apdu-decode-input").value = row.command_hex.replace(/\s+/g, "");
         renderApdu();
       });
     });
@@ -544,6 +796,12 @@
         linked = `\nCatalog link:\n  ${f.File}\n  ARR #${f.Access_Rule_No} Read=${f.AC_Read} Update=${f.AC_Update}`;
       }
     }
+    let local = "";
+    try {
+      local = `\n\nLive decode:\n${formatDecode(localDecodeApdu(row.command_hex))}`;
+    } catch {
+      /* ignore */
+    }
     $("apdu-info").textContent = [
       `Info View`,
       `────────`,
@@ -558,9 +816,179 @@
       `Decode: ${row.decode}`,
       row.path ? `Path: ${row.path}` : "",
       linked,
+      local,
     ]
       .filter(Boolean)
       .join("\n");
+  }
+
+  /* ---------- ARR Browser ---------- */
+  function renderArr() {
+    const family = $("arr-family").value || "Full";
+    const q = ($("arr-q").value || "").toLowerCase();
+    const rules = (state.data.access_rules || []).filter((r) => {
+      if (r.Profile_Family !== family) return false;
+      if (!q) return true;
+      return `${r.Rule_No} ${r.Read} ${r.Update} ${r.Notes} ${r.ARR_Record_Hex}`.toLowerCase().includes(q);
+    });
+    $("arr-list").innerHTML = rules
+      .map((r) => {
+        const key = `${r.Profile_Family}|${r.Rule_No}`;
+        const active = state.selectedArr === key ? "active" : "";
+        return `<li><button type="button" class="${active}" data-key="${esc(key)}">
+          <span class="pe-name">ARR #${esc(r.Rule_No)}</span>
+          <span class="pe-meta">R=${esc(r.Read)} · U=${esc(r.Update)}</span>
+        </button></li>`;
+      })
+      .join("");
+    $("arr-list").querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedArr = btn.dataset.key;
+        showArr();
+        renderArr();
+      });
+    });
+    if (state.selectedArr) showArr();
+    else {
+      $("arr-empty").hidden = false;
+      $("arr-detail").hidden = true;
+    }
+  }
+
+  function showArr() {
+    if (!state.selectedArr) return;
+    const [fam, no] = state.selectedArr.split("|");
+    const r = (state.data.access_rules || []).find(
+      (x) => String(x.Profile_Family) === fam && String(x.Rule_No) === String(no)
+    );
+    if (!r) return;
+    $("arr-empty").hidden = true;
+    $("arr-detail").hidden = false;
+    $("arr-title").textContent = `ARR #${r.Rule_No} · ${r.Profile_Family}`;
+    $("arr-meta").textContent = r.Notes || "PI Annex A access rule";
+    const fields = [
+      ["Read", r.Read],
+      ["Update", r.Update],
+      ["Increase", r.Increase],
+      ["Activate", r.Activate],
+      ["Deactivate", r.Deactivate],
+      ["Delete", r.Delete],
+      ["Delete Self", r.Delete_Self],
+      ["Terminate", r.Terminate],
+      ["Create DF", r.Create_DF],
+      ["Create EF", r.Create_EF],
+    ];
+    $("arr-kv").innerHTML = fields
+      .filter(([, v]) => v)
+      .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`)
+      .join("");
+    $("arr-hex").textContent = r.ARR_Record_Hex || "(empty)";
+    const files = (state.data.files || []).filter(
+      (f) => f.Profile_Family === r.Profile_Family && String(f.Access_Rule_No) === String(r.Rule_No)
+    );
+    $("arr-files").querySelector("tbody").innerHTML = files
+      .slice(0, 80)
+      .map(
+        (f) => `<tr style="cursor:pointer" data-map="${esc(f.File_Mapping)}" data-fam="${esc(f.Profile_Family)}">
+          <td class="mono">${esc(f.FID)}</td><td>${esc(f.File_Name || f.File)}</td>
+          <td class="mono">${esc(f.File_Mapping)}</td><td>${esc(f.PE_Type)}</td></tr>`
+      )
+      .join("") || `<tr><td colspan="4">No files reference this rule</td></tr>`;
+    $("arr-files").querySelectorAll("tbody tr[data-map]").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        const file = (state.data.files || []).find(
+          (f) => f.File_Mapping === tr.dataset.map && f.Profile_Family === tr.dataset.fam
+        );
+        if (file) {
+          state.family = file.Profile_Family;
+          $("fs-family").value = state.family;
+          setView("fs");
+          showFile(file);
+        }
+      });
+    });
+  }
+
+  /* ---------- Coverage ---------- */
+  function buildCoverageLocal() {
+    const ref = state.data.ts48_reference?.files || {};
+    const byFid = {};
+    for (const f of state.data.files || []) {
+      const fid = String(f.FID || "").split("-")[0];
+      (byFid[fid] ||= []).push(f);
+    }
+    const rows = Object.entries(ref).map(([name, meta]) => {
+      const variants = meta.file_id_variants || (meta.file_id ? [meta.file_id] : []);
+      const hits = [];
+      for (const v of variants) {
+        for (const h of byFid[String(v)] || []) hits.push(h);
+      }
+      const seen = new Set();
+      const uniq = [];
+      for (const h of hits) {
+        if (seen.has(h.File_Mapping)) continue;
+        seen.add(h.File_Mapping);
+        uniq.push(h);
+      }
+      return {
+        ts48_name: name,
+        fid: variants.filter(Boolean).join("/"),
+        structure: meta.structure || meta.type || "",
+        in_catalog: uniq.length > 0,
+        catalog_count: uniq.length,
+        catalog_paths: uniq.slice(0, 6).map((h) => h.File_Mapping),
+      };
+    });
+    return {
+      ts48_file_count: rows.length,
+      covered: rows.filter((r) => r.in_catalog).length,
+      missing: rows.filter((r) => !r.in_catalog).length,
+      rows,
+    };
+  }
+
+  async function loadCoverage(force) {
+    if (state.coverage && !force) return state.coverage;
+    if (state.apiOk) {
+      try {
+        const res = await fetch("/api/coverage", { cache: "no-store" });
+        if (res.ok) {
+          state.coverage = await res.json();
+          return state.coverage;
+        }
+      } catch {
+        /* fall through */
+      }
+    }
+    state.coverage = buildCoverageLocal();
+    return state.coverage;
+  }
+
+  async function renderCoverage() {
+    const cov = await loadCoverage(false);
+    $("cov-stats").innerHTML = `
+      <div class="stat">TS.48 files <b>${cov.ts48_file_count}</b></div>
+      <div class="stat">In catalog <b>${cov.covered}</b></div>
+      <div class="stat">Missing <b>${cov.missing}</b></div>`;
+    const onlyMiss = $("cov-missing").checked;
+    const q = ($("cov-q").value || "").toLowerCase();
+    const rows = (cov.rows || []).filter((r) => {
+      if (onlyMiss && r.in_catalog) return false;
+      if (!q) return true;
+      return `${r.ts48_name} ${r.fid} ${r.structure}`.toLowerCase().includes(q);
+    });
+    $("cov-table").querySelector("tbody").innerHTML = rows
+      .map(
+        (r) => `<tr>
+          <td class="${r.in_catalog ? "cov-ok" : "cov-miss"}">${r.in_catalog ? "OK" : "MISS"}</td>
+          <td>${esc(r.ts48_name)}</td>
+          <td class="mono">${esc(r.fid)}</td>
+          <td>${esc(r.structure)}</td>
+          <td>${r.catalog_count}</td>
+          <td class="mono" style="font-size:0.7rem">${esc((r.catalog_paths || []).join(", "))}</td>
+        </tr>`
+      )
+      .join("");
   }
 
   /* ---------- TS.48 / Specs ---------- */
@@ -609,14 +1037,99 @@
       .join("");
   }
 
-  function exportJson() {
-    const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+  function downloadBlob(filename, blob) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "euicc_profile_workbench_catalog.json";
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(a.href);
-    setStatus("Exported catalog JSON");
+  }
+
+  function exportJson() {
+    const payload = state.package
+      ? { catalog_meta: { product: state.data?.product, file_count: state.data?.file_count }, package: state.package }
+      : state.data;
+    downloadBlob(
+      state.package ? "opened_profile_package.json" : "euicc_profile_workbench_catalog.json",
+      new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })
+    );
+    setStatus(state.package ? "Exported opened package JSON" : "Exported catalog JSON");
+  }
+
+  function exportCsv() {
+    const files = (state.data.files || []).filter((f) => f.Profile_Family === state.family);
+    const cols = [
+      "Profile_Family",
+      "File_Mapping",
+      "FID",
+      "File_Name",
+      "File_Type",
+      "PE_Type",
+      "Access_Rule_No",
+      "AC_Read",
+      "AC_Update",
+      "Content_Required",
+      "Default_Value",
+    ];
+    const lines = [cols.join(",")];
+    for (const f of files) {
+      lines.push(
+        cols
+          .map((c) => {
+            const v = String(f[c] ?? "");
+            return /["',\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+          })
+          .join(",")
+      );
+    }
+    downloadBlob(`catalog_${state.family.replace(/\s+/g, "_").toLowerCase()}.csv`, new Blob([lines.join("\n")], { type: "text/csv" }));
+    setStatus(`Exported ${files.length} rows (${state.family})`);
+  }
+
+  async function openFile(file) {
+    setStatus(`Opening ${file.name}…`);
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith(".json")) {
+      const text = await file.text();
+      const pkg = JSON.parse(text);
+      if (!pkg.elements && !pkg.summary) throw new Error("JSON is not a converter profile export");
+      acceptPackage(pkg, file.name);
+      return;
+    }
+    if (state.apiOk) {
+      const buf = await file.arrayBuffer();
+      const res = await fetch("/api/convert", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-Filename": file.name,
+        },
+        body: buf,
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || res.statusText);
+      acceptPackage(body, file.name);
+      return;
+    }
+    throw new Error("DER convert needs workbench server (python3 scripts/serve_workbench.py). JSON packages work offline.");
+  }
+
+  async function loadSample() {
+    setStatus("Loading sample…");
+    try {
+      if (state.apiOk) {
+        const res = await fetch("/api/sample-profile", { cache: "no-store" });
+        if (res.ok) {
+          acceptPackage(await res.json(), "TS48 sample (API)");
+          return;
+        }
+      }
+      const res = await fetch("./samples/ts48_suci_summary.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      acceptPackage(await res.json(), "TS48 sample");
+    } catch (err) {
+      setStatus(`Sample load failed: ${err.message}`);
+    }
   }
 
   function bind() {
@@ -624,15 +1137,19 @@
       b.addEventListener("click", () => setView(b.dataset.view));
     });
     $("btn-export-json").addEventListener("click", exportJson);
-    const openBtn = $("btn-open-hint");
-    if (openBtn) {
-      openBtn.addEventListener("click", () => {
-        setStatus(
-          "DER/SAIP open: ./der/build.sh then der/bin/esim_profile_converter -cli -i <file.der> … · Inspector: python3 scripts/run_inspector.py"
-        );
-        setView("pe");
-      });
-    }
+    $("btn-export-csv").addEventListener("click", exportCsv);
+    $("btn-open").addEventListener("click", () => $("file-open").click());
+    $("btn-sample").addEventListener("click", () => loadSample().catch((e) => setStatus(e.message)));
+    $("file-open").addEventListener("change", async (ev) => {
+      const file = ev.target.files?.[0];
+      ev.target.value = "";
+      if (!file) return;
+      try {
+        await openFile(file);
+      } catch (err) {
+        setStatus(`Open failed: ${err.message}`);
+      }
+    });
     $("pe-q").addEventListener("input", renderPe);
     $("fs-family").addEventListener("change", () => {
       state.family = $("fs-family").value;
@@ -645,6 +1162,16 @@
     document.querySelectorAll("[data-fs-tab]").forEach((b) => {
       b.addEventListener("click", () => setFsTab(b.dataset.fsTab));
     });
+    document.querySelectorAll("[data-pkg-tab]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.pkgTab = b.dataset.pkgTab;
+        showPackagePe();
+        document.querySelectorAll("[data-pkg-tab]").forEach((x) => {
+          x.classList.toggle("active", x.dataset.pkgTab === state.pkgTab);
+        });
+      });
+    });
+    $("pkg-q").addEventListener("input", renderPackage);
     $("cmp-only-diff").addEventListener("change", renderCompare);
     $("cmp-q").addEventListener("input", renderCompare);
     $("apdu-q").addEventListener("input", renderApdu);
@@ -654,7 +1181,35 @@
       $("apdu-errors").checked = false;
       renderApdu();
     });
+    $("apdu-decode-btn").addEventListener("click", () => decodeApduInteractive());
+    $("apdu-decode-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") decodeApduInteractive();
+    });
+    $("arr-family").addEventListener("change", () => {
+      state.selectedArr = null;
+      renderArr();
+    });
+    $("arr-q").addEventListener("input", renderArr);
+    $("cov-missing").addEventListener("change", () => renderCoverage());
+    $("cov-q").addEventListener("input", () => renderCoverage());
+    $("cov-refresh").addEventListener("click", async () => {
+      await loadCoverage(true);
+      renderCoverage();
+    });
     $("ts48-q").addEventListener("input", renderTs48);
+  }
+
+  async function probeApi() {
+    try {
+      const res = await fetch("/api/health", { cache: "no-store" });
+      if (!res.ok) return false;
+      const body = await res.json();
+      state.apiOk = !!body.ok;
+      return state.apiOk;
+    } catch {
+      state.apiOk = false;
+      return false;
+    }
   }
 
   async function boot() {
@@ -663,10 +1218,14 @@
       const res = await fetch("./catalog.json", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
-      $("status-pill").textContent = state.data.product || "Workbench";
+      const api = await probeApi();
+      $("status-pill").textContent = api
+        ? `${state.data.product || "Workbench"} · API`
+        : state.data.product || "Workbench";
       const firstPe = state.data.profile_elements?.[0]?.pe;
       if (firstPe) state.selectedPe = firstPe;
       setView("pe");
+      if (api) setStatus("Workbench + API ready", `${state.data.file_count} files`);
     } catch (err) {
       $("status-pill").textContent = `Load failed: ${err.message}`;
       setStatus(`Failed to load catalog.json (${err.message})`);

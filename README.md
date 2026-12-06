@@ -9,15 +9,27 @@ See [`docs/COMBINED_PROJECTS.md`](docs/COMBINED_PROJECTS.md) and [`NOTICE.md`](N
 ```bash
 python3 -m pip install -r requirements.txt
 python3 scripts/build_excel.py          # regenerate catalog + viewer/catalog.json
-python3 scripts/serve_workbench.py      # http://127.0.0.1:8000/
+./der/build.sh                          # optional — enables Open DER in the workbench
+python3 scripts/serve_workbench.py      # http://127.0.0.1:8000/ (+ /api/*)
 ```
 
 | Command | What |
 |---------|------|
-| `python3 scripts/serve_workbench.py` | Profile Workbench UI |
+| `python3 scripts/serve_workbench.py` | Workbench UI + APIs (convert, APDU decode, ARR, coverage) |
 | `python3 scripts/run_inspector.py --help` | TS.48 inspector CLI |
 | `./der/build.sh` then `der/bin/esim_profile_converter …` | DER → JSON/TLV/Annex |
 | `python3 scripts/validate_catalog.py` | Catalog integrity |
+
+Workbench APIs (same process as the UI):
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /api/health` | Converter / sample readiness |
+| `GET /api/sample-profile` | Load TS.48 BERTLV SUCI sample |
+| `POST /api/convert` | DER/bin → profile JSON |
+| `POST /api/apdu/decode` | Decode APDU + catalog/TS.48 hits |
+| `GET /api/arr` · `/api/arr/<family>/<no>` | Access-rule browser data |
+| `GET /api/coverage` | Catalog ↔ TS.48 critical-file coverage |
 
 ## Specs
 
@@ -50,8 +62,11 @@ docs/            Hierarchy, combine notes, workshop extracts
 | Applications | ePC Application View |
 | Validation | ePC Validation |
 | Personalization | Variable Editor |
+| Opened Package | DER/JSON PE values from converter |
 | Compare | Full vs IoT Minimal |
-| APDU Trace | eSIM Tracer Info View |
+| APDU Trace + live decode | eSIM Tracer Info View |
+| ARR Browser | Access-rule hex + referencing files |
+| TS.48 Coverage | GTP critical files vs catalog |
 | TS.48 / Spec Status | GTP + WS2026 pins |
 
 ## Inspector & DER

@@ -1326,7 +1326,7 @@
       "Security_Attr_Ref": "parent ARR + record",
       "Standard_Source": "PI 3.4.1 §9.4.2 v3",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -2206,7 +2206,7 @@
       "Security_Attr_Ref": "parent ARR + record",
       "Standard_Source": "PI 3.4.1 §9.4.2 v3",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -2734,7 +2734,7 @@
       "Security_Attr_Ref": "parent ARR + record",
       "Standard_Source": "PI 3.4.1 §9.3",
       "Content_Notes": "Multi-instance FID range",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -3174,7 +3174,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.1",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -3218,7 +3218,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.1",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -3922,7 +3922,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.1",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -4670,7 +4670,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -4802,7 +4802,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -5858,7 +5858,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -5902,7 +5902,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -6518,7 +6518,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -6562,7 +6562,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -6650,7 +6650,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -6694,7 +6694,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -6738,7 +6738,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.7.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -9378,7 +9378,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -11138,7 +11138,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -11798,7 +11798,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -11842,7 +11842,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -11886,7 +11886,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -12326,7 +12326,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -12458,7 +12458,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -13118,7 +13118,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -13162,7 +13162,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -13734,7 +13734,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -13778,7 +13778,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -13910,7 +13910,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -14614,7 +14614,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -15142,7 +15142,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -16198,7 +16198,7 @@
       "Security_Attr_Ref": "parent ARR + record",
       "Standard_Source": "PI 3.4.1 §9.8",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "Full"
     },
     {
@@ -18310,7 +18310,7 @@
       "Security_Attr_Ref": "6F06 (or link) + ARR record",
       "Standard_Source": "PI 3.4.1 §9.10.2",
       "Content_Notes": "",
-      "Has_Core_Layout": "N",
+      "Has_Core_Layout": "Y",
       "Profile_Family": "IoT Minimal"
     },
     {
@@ -19821,6 +19821,276 @@
       "Description": "Administrative Data (ISIM)",
       "Standard_Clause": "TS 31.103",
       "Example_Value": "00 00 00"
+    },
+    {
+      "FID": "6F09",
+      "File_Name": "EF_PCSCF",
+      "Parent": "ADF_ISIM",
+      "Field_Name": "P-CSCF address (IPv4/IPv6/FQDN)",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "structured",
+      "Value_Domain": "see 31.103",
+      "Description": "P-CSCF Address",
+      "Standard_Clause": "TS 31.103",
+      "Example_Value": ""
+    },
+    {
+      "FID": "6F05",
+      "File_Name": "EF_LI",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Language 1 (ISO 639)",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": 2,
+      "Length_Bits": null,
+      "Encoding": "alpha",
+      "Value_Domain": "2-letter or FF",
+      "Description": "Preferred language",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": "65 6E"
+    },
+    {
+      "FID": "6F05",
+      "File_Name": "EF_LI",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Language 2..n",
+      "Byte_Offset": 2,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "alpha",
+      "Value_Domain": "pairs",
+      "Description": "Additional languages",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": "FF FF"
+    },
+    {
+      "FID": "6F28",
+      "File_Name": "EF_GID1",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Group Identifier level 1",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "hex",
+      "Value_Domain": "operator defined",
+      "Description": "GID1",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": "FF..."
+    },
+    {
+      "FID": "6F29",
+      "File_Name": "EF_GID2",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Group Identifier level 2",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "hex",
+      "Value_Domain": "operator defined",
+      "Description": "GID2",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": "FF..."
+    },
+    {
+      "FID": "6F40",
+      "File_Name": "EF_MSISDN",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Alpha identifier",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "alpha",
+      "Value_Domain": "",
+      "Description": "MSISDN alpha tag",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": "FF..."
+    },
+    {
+      "FID": "6F40",
+      "File_Name": "EF_MSISDN",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Length of BCD / TON-NPI / Dialling number",
+      "Byte_Offset": null,
+      "Bit_Offset": null,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "structured",
+      "Value_Domain": "ADN-like",
+      "Description": "MSISDN dialling number",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": ""
+    },
+    {
+      "FID": "6FC5",
+      "File_Name": "EF_PNN",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Full / Short network name IEIs",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "BER-TLV",
+      "Value_Domain": "TS 24.008",
+      "Description": "PLMN Network Name record",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": ""
+    },
+    {
+      "FID": "6FC6",
+      "File_Name": "EF_OPL",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Location Area Identifier + PNN record id",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": 8,
+      "Length_Bits": null,
+      "Encoding": "BCD+hex",
+      "Value_Domain": "",
+      "Description": "Operator PLMN List entry",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": "FF..."
+    },
+    {
+      "FID": "6FD9",
+      "File_Name": "EF_EHPLMN",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Equivalent HPLMN codes (3 bytes each)",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "BCD",
+      "Value_Domain": "MCC+MNC",
+      "Description": "Equivalent Home PLMN",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": "FF FF FF"
+    },
+    {
+      "FID": "6F4C",
+      "File_Name": "EF_MBI",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Mailbox Identifier record",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "structured",
+      "Value_Domain": "",
+      "Description": "Mailbox Identifier",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": ""
+    },
+    {
+      "FID": "6F4F",
+      "File_Name": "EF_CCP2",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Capability Configuration Parameters 2",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "structured",
+      "Value_Domain": "see 31.102",
+      "Description": "CCP2",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": ""
+    },
+    {
+      "FID": "6FE8",
+      "File_Name": "EF_NASCONFIG",
+      "Parent": "ADF_USIM",
+      "Field_Name": "NAS configuration parameters",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "structured",
+      "Value_Domain": "see 31.102",
+      "Description": "NAS Configuration",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": ""
+    },
+    {
+      "FID": "6F80",
+      "File_Name": "EF_ICI",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Incoming Call Information record",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "structured",
+      "Value_Domain": "",
+      "Description": "ICI",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": ""
+    },
+    {
+      "FID": "6F81",
+      "File_Name": "EF_OCI",
+      "Parent": "ADF_USIM",
+      "Field_Name": "Outgoing Call Information record",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "structured",
+      "Value_Domain": "",
+      "Description": "OCI",
+      "Standard_Clause": "TS 31.102",
+      "Example_Value": ""
+    },
+    {
+      "FID": "2F00",
+      "File_Name": "EF_DIR",
+      "Parent": "3F00",
+      "Field_Name": "Application label (tag 50) length/value",
+      "Byte_Offset": null,
+      "Bit_Offset": null,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "BER-TLV",
+      "Value_Domain": "UTF-8/ISO",
+      "Description": "Optional label after AID",
+      "Standard_Clause": "TS 102 221",
+      "Example_Value": "50 04 55 53 49 4D"
+    },
+    {
+      "FID": "6F06",
+      "File_Name": "EF_ARR",
+      "Parent": "ADF_USIM",
+      "Field_Name": "ARR record compact security attributes",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "BER-TLV",
+      "Value_Domain": "AM_DO / SC_DO",
+      "Description": "USIM access rule record",
+      "Standard_Clause": "TS 102 221 / 31.102",
+      "Example_Value": "80 01 01 ..."
+    },
+    {
+      "FID": "4F20",
+      "File_Name": "EF_NSI",
+      "Parent": "DF_SAIP",
+      "Field_Name": "SUPI / SUCI related identity info",
+      "Byte_Offset": 0,
+      "Bit_Offset": 0,
+      "Length_Bytes": null,
+      "Length_Bits": null,
+      "Encoding": "structured",
+      "Value_Domain": "see SGP/TS.48",
+      "Description": "Network Specific Identifier",
+      "Standard_Clause": "TS 31.102 / TS.48",
+      "Example_Value": ""
     },
     {
       "FID": "FCP",
@@ -21475,7 +21745,7 @@
                         "Security_Attr_Ref": "parent ARR + record",
                         "Standard_Source": "PI 3.4.1 §9.4.2 v3",
                         "Content_Notes": "",
-                        "Has_Core_Layout": "N",
+                        "Has_Core_Layout": "Y",
                         "Profile_Family": "Full"
                       },
                       "children": []
@@ -22499,7 +22769,7 @@
                         "Security_Attr_Ref": "parent ARR + record",
                         "Standard_Source": "PI 3.4.1 §9.4.2 v3",
                         "Content_Notes": "",
-                        "Has_Core_Layout": "N",
+                        "Has_Core_Layout": "Y",
                         "Profile_Family": "Full"
                       },
                       "children": []
@@ -23114,7 +23384,7 @@
                     "Security_Attr_Ref": "parent ARR + record",
                     "Standard_Source": "PI 3.4.1 §9.3",
                     "Content_Notes": "Multi-instance FID range",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -23625,7 +23895,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.1",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -23676,7 +23946,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.1",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -24492,7 +24762,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.1",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -25359,7 +25629,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -25512,7 +25782,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -26736,7 +27006,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -26787,7 +27057,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -27501,7 +27771,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -27552,7 +27822,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -27654,7 +27924,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -27705,7 +27975,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -27756,7 +28026,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.7.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -30819,7 +31089,7 @@
                         "Security_Attr_Ref": "6F06 (or link) + ARR record",
                         "Standard_Source": "PI 3.4.1 §9.5.4",
                         "Content_Notes": "",
-                        "Has_Core_Layout": "N",
+                        "Has_Core_Layout": "Y",
                         "Profile_Family": "Full"
                       },
                       "children": []
@@ -32865,7 +33135,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -33630,7 +33900,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -33681,7 +33951,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -33732,7 +34002,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -34242,7 +34512,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -34395,7 +34665,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -35160,7 +35430,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -35211,7 +35481,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -35874,7 +36144,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -35925,7 +36195,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -36078,7 +36348,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -36894,7 +37164,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -37506,7 +37776,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.5.2.4 v4",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -38731,7 +39001,7 @@
                     "Security_Attr_Ref": "parent ARR + record",
                     "Standard_Source": "PI 3.4.1 §9.8",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "Full"
                   },
                   "children": []
@@ -41192,7 +41462,7 @@
                     "Security_Attr_Ref": "6F06 (or link) + ARR record",
                     "Standard_Source": "PI 3.4.1 §9.10.2",
                     "Content_Notes": "",
-                    "Has_Core_Layout": "N",
+                    "Has_Core_Layout": "Y",
                     "Profile_Family": "IoT Minimal"
                   },
                   "children": []
